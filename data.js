@@ -159,7 +159,7 @@ window.SITE_DATA = {
       "meta": "桌游 · 2 人 · 同屏",
       "color": "#f1c40f",
       "art": "dice",
-      "cover": "",
+      "cover": "images/up-cfe0340b.png",
       "link": "",
       "mode": "单机",
       "live": false
