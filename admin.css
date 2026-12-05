@@ -150,7 +150,7 @@
 .cover-preview img{width:100%;height:100%;object-fit:cover;display:block}
 .cover-preview span{font-family:var(--font-mono);font-size:10.5px;color:var(--mute)}
 .file-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.file-row input[type="file]{font-size:11px;max-width:100%}
+.file-row input[type="file"]{font-size:11px;max-width:100%}
 .mini-note{font-family:var(--font-mono);font-size:10px;color:var(--mute);letter-spacing:.04em}
 audio{width:100%;height:34px}
 .danger-zone{display:flex;flex-wrap:wrap;gap:10px}
@@ -164,8 +164,17 @@ audio{width:100%;height:34px}
 .admin .toast{z-index:60}
 
 @media (max-width:760px){
+  .admin .top{flex-wrap:wrap;gap:8px}
   .admin-wrap{padding-top:20px}
   .fields{grid-template-columns:1fr}
   .admin-top-actions{width:100%;justify-content:flex-end}
-  .tab{padding:8px 13px;font-size:13px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tab{justify-content:center;display:inline-flex;align-items:center;min-height:40px;padding:8px 10px;font-size:13px}
+  .tool{min-height:32px;padding:6px 10px}
+}
+@media (max-width:500px){
+  .admin-top-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .admin-top-actions .btn{padding:8px 6px;font-size:11.5px;min-height:38px;white-space:nowrap}
+  .admin-top-actions a[href="index.html"]{display:none}
+  .admin-head h1{font-size:32px}
 }

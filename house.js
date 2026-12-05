@@ -211,9 +211,13 @@ function userSound(){
     audio.play().then(function(){ playing = true; paintPlayer(); }, function(){});
   }
 }
-var unlockArmed = false;
+var unlockArmed = false, hintTimer = 0;
 function armUnlock(){
-  if(soundHintEl) soundHintEl.hidden = false;
+  if(soundHintEl){
+    soundHintEl.hidden = false;
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(hideHint, 8000);
+  }
   if(unlockArmed) return;
   unlockArmed = true;
   var fired = false;
@@ -229,6 +233,9 @@ function armUnlock(){
   }
   doc.addEventListener('pointerdown', go, true);
   doc.addEventListener('keydown', go, true);
+  window.addEventListener('scroll', function(){
+    if(window.scrollY > 160) hideHint();
+  }, {passive:true});
 }
 function startAutoplay(){
   if(!tracks.length || !tracks[0].url) return;
