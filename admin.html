@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小屋后台 / 内容管理</title>
+<meta name="theme-color" content="#f6f4ea">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' fill='%231a1a2e' stroke='%231a1a2e' stroke-width='5'/%3E%3Cpath d='M14 30 32 15l18 15v20H14z' fill='%23f1c40f' stroke='%231a1a2e' stroke-width='4' stroke-linejoin='round'/%3E%3Crect x='27' y='37' width='10' height='13' fill='%231a1a2e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="house.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin locked">
+
+<!-- ============ 密码门 ============ -->
+<div class="gate" id="gate">
+  <form class="gate-card" id="gateForm" autocomplete="off">
+    <span class="gate-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8H4z" fill="#f1c40f" stroke="#1a1a2e" stroke-width="2.4" stroke-linejoin="round"/><rect x="9.6" y="13.4" width="4.8" height="5.6" fill="#1a1a2e"/></svg>
+    </span>
+    <p class="eyebrow">KEKE'S HOUSE / ADMIN</p>
+    <h1 class="gate-title">小屋<em>后台</em></h1>
+    <p class="gate-sub">屋主的房间，输密码进。</p>
+    <label class="field gate-field">
+      <span>密码</span>
+      <input type="password" id="gatePass" autocomplete="current-password" placeholder="••••••••" aria-describedby="gateErr">
+    </label>
+    <p class="gate-err" id="gateErr" hidden>密码不对，再试一次。</p>
+    <button class="btn btn--primary gate-btn" type="submit">进入后台</button>
+  </form>
+</div>
+
+<header class="top">
+  <a class="brand" href="index.html">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8H4z" fill="#f1c40f" stroke="#1a1a2e" stroke-width="2.6" stroke-linejoin="round"/><rect x="9.6" y="13.4" width="4.8" height="5.6" fill="#1a1a2e"/></svg>
+    </span>
+    <span class="brand-txt">小屋后台</span>
+  </a>
+  <div class="nav admin-top-actions">
+    <button class="btn btn--plain" type="button" id="btnSave">保存到本机</button>
+    <button class="btn btn--primary" type="button" id="btnExport">导出 data.js</button>
+    <a class="btn" href="index.html" target="_blank" rel="noopener">打开小屋 ↗</a>
+    <button class="btn btn--plain" type="button" id="btnLock">锁定</button>
+  </div>
+</header>
+
+<main class="admin-wrap">
+  <div class="admin-head">
+    <p class="eyebrow">ADMIN / 内容管理</p>
+    <h1>小屋<em>后台</em></h1>
+    <p class="sub">改完自动存在这台电脑的浏览器里，刷新首页立刻生效。要让别人也看到，点右上角「导出 data.js」，覆盖站点根目录里的同名文件。</p>
+    <div class="save-state" id="saveState">已就绪</div>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="后台分区">
+    <button class="tab" type="button" role="tab" aria-selected="true" data-tab="site">站点文案</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-tab="music">音乐</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-tab="games">游戏</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-tab="data">导入导出</button>
+  </nav>
+
+  <!-- ============ 站点文案 ============ -->
+  <section class="panel" id="panel-site" role="tabpanel">
+    <div class="section">
+      <h2><span class="num">01</span>门面</h2>
+      <p class="hint">首屏文案。封面字块 1–4 个字都可以，会自动缩小并适配黄色爆炸框。</p>
+      <div class="fields">
+        <label class="field"><span>站名 / 品牌</span><input type="text" data-path="site.brand" placeholder="可可叔叔的小屋"></label>
+        <label class="field"><span>英文名（备用）</span><input type="text" data-path="site.brandEn" placeholder="KEKE'S HOUSE"></label>
+        <label class="field field--wide"><span>顶部小标</span><input type="text" data-path="site.eyebrow" placeholder="KEKE'S HOUSE / 可可叔叔的小屋"></label>
+        <label class="field"><span>封面字块（1–4 字）</span><input type="text" data-path="site.digits" maxlength="4" placeholder="可可小屋"></label>
+        <label class="field"><span>一句话介绍</span><input type="text" data-path="site.lead" placeholder="放点歌，放点游戏，也放一点日常。"></label>
+        <label class="field field--wide"><span>副说明</span><input type="text" data-path="site.sub" placeholder="没有登录，没有加载条。"></label>
+        <label class="field"><span>主按钮 · 文字</span><input type="text" data-path="site.primary.label"></label>
+        <label class="field"><span>主按钮 · 链接</span><input type="text" data-path="site.primary.href" placeholder="#library"></label>
+        <label class="field"><span>次按钮 · 文字</span><input type="text" data-path="site.secondary.label"></label>
+        <label class="field"><span>次按钮 · 链接</span><input type="text" data-path="site.secondary.href" placeholder="#vault 或 https://…"></label>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2><span class="num">02</span>云盘卡</h2>
+      <p class="hint">首页那条黄色横幅。标题、副标题、按钮都能改。</p>
+      <div class="fields">
+        <label class="field field--wide"><span>小标</span><input type="text" data-path="site.vault.eyebrow"></label>
+        <label class="field"><span>标题</span><input type="text" data-path="site.vault.title"></label>
+        <label class="field field--wide"><span>副标题</span><input type="text" data-path="site.vault.sub"></label>
+        <label class="field"><span>按钮文字</span><input type="text" data-path="site.vault.button"></label>
+        <label class="field"><span>按钮链接</span><input type="text" data-path="site.vault.href" placeholder="https://…"></label>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2><span class="num">03</span>游戏库标题</h2>
+      <div class="fields">
+        <label class="field field--wide"><span>小标</span><input type="text" data-path="site.library.eyebrow"></label>
+        <label class="field"><span>大标题</span><input type="text" data-path="site.library.title"></label>
+        <label class="field field--wide"><span>副标题</span><input type="text" data-path="site.library.sub"></label>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2><span class="num">04</span>怎么玩</h2>
+      <p class="hint">固定两条。以后想加，改 data.js 里的 notes.items 数组即可。</p>
+      <div class="fields">
+        <label class="field"><span>小标</span><input type="text" data-path="site.notes.eyebrow"></label>
+        <label class="field"><span>大标题</span><input type="text" data-path="site.notes.title"></label>
+        <label class="field field--wide"><span>第 1 条 · 标题</span><input type="text" data-path="site.notes.items.0.title"></label>
+        <label class="field field--wide"><span>第 1 条 · 文案</span><textarea data-path="site.notes.items.0.text"></textarea></label>
+        <label class="field field--wide"><span>第 2 条 · 标题</span><input type="text" data-path="site.notes.items.1.title"></label>
+        <label class="field field--wide"><span>第 2 条 · 文案</span><textarea data-path="site.notes.items.1.text"></textarea></label>
+        <label class="field field--wide"><span>下面的小字</span><input type="text" data-path="site.footNote"></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 音乐 ============ -->
+  <section class="panel" id="panel-music" role="tabpanel" hidden>
+    <div class="section">
+      <h2><span class="num">05</span>歌单</h2>
+      <p class="hint">「音频链接」可以是网络地址，也可以是站点里的相对路径（例如 <code>music/song.mp3</code>）。本地选文件只用于本次试听，长期使用请填在线链接或把文件放进 <code>music/</code> 文件夹。</p>
+      <div class="list-head">
+        <h3>全部曲目</h3>
+        <button class="btn btn--small" type="button" id="btnAddMusic">+ 添加一首</button>
+      </div>
+      <div id="musicList"></div>
+    </div>
+  </section>
+
+  <!-- ============ 游戏 ============ -->
+  <section class="panel" id="panel-games" role="tabpanel" hidden>
+    <div class="section">
+      <h2><span class="num">06</span>游戏列表</h2>
+      <p class="hint">顺序就是首页的顺序。封面不填就用内置形状图；填了就铺满整张卡片。链接留空且状态是「可玩」时，第 1 格会打开内置的打地鼠。</p>
+      <div class="list-head">
+        <h3>全部游戏</h3>
+        <button class="btn btn--small" type="button" id="btnAddGame">+ 添加一格</button>
+      </div>
+      <div id="gameList"></div>
+    </div>
+  </section>
+
+  <!-- ============ 数据 ============ -->
+  <section class="panel" id="panel-data" role="tabpanel" hidden>
+    <div class="section">
+      <h2><span class="num">07</span>存到哪儿</h2>
+      <p class="hint">你改的所有内容先存在本机浏览器的 localStorage（键名 <code>keke-house-data</code>）。换电脑、换浏览器、清缓存都会丢。要让内容真正属于这个站点，请导出 data.js 覆盖根目录里的文件。</p>
+      <div class="fields">
+        <div class="field field--wide">
+          <span>当前内容（只读预览）</span>
+          <textarea id="jsonView" readonly style="min-height:220px;font-family:var(--font-mono);font-size:11px"></textarea>
+        </div>
+      </div>
+      <div class="danger-zone" style="margin-top:14px">
+        <button class="btn btn--small" type="button" id="btnCopy">复制 JSON</button>
+        <button class="btn btn--small" type="button" id="btnImport">导入 JSON</button>
+        <input type="file" id="importFile" accept=".json,.js,application/json,text/javascript" hidden>
+        <button class="btn btn--small btn--primary" type="button" id="btnExport2">导出 data.js</button>
+        <button class="btn btn--small btn--danger" type="button" id="btnReset">恢复默认</button>
+        <button class="btn btn--small" type="button" id="btnClear">清空本机保存</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2><span class="num">08</span>怎么放音乐和封面</h2>
+      <p class="hint">
+        1. 音乐：把 mp3 放进站点里的 <code>music/</code> 文件夹，链接填 <code>music/文件名.mp3</code>；或者直接填一个在线直链。<br>
+        2. 封面：游戏后台里选本地图片，会自动压到 720px 内并转成 JPEG 存起来（建议每条小于 300KB）；也可以直接填图片网址。<br>
+        3. 导出 data.js 后，刷新首页就是新内容。备份一下旧文件更稳。
+      </p>
+      <div class="danger-zone">
+        <a class="btn btn--small" href="index.html" target="_blank" rel="noopener">打开首页看看</a>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2><span class="num">09</span>后台密码</h2>
+      <p class="hint">改完先在本机生效（当前浏览器）。要让所有设备、所有人都用新密码：把下面生成的哈希，替换 <code>admin-pass.js</code> 里的那一串。</p>
+      <div class="fields">
+        <label class="field"><span>新密码（至少 4 位）</span><input type="password" id="newPass" autocomplete="new-password"></label>
+        <label class="field"><span>再来一次</span><input type="password" id="newPass2" autocomplete="new-password"></label>
+        <div class="field field--wide">
+          <span>操作</span>
+          <div class="file-row">
+            <button class="btn btn--small btn--primary" type="button" id="btnSetPass">生成哈希并保存到本机</button>
+            <button class="btn btn--small" type="button" id="btnResetPass">恢复 admin-pass.js 的密码</button>
+          </div>
+        </div>
+        <div class="field field--wide">
+          <span>生成的哈希（替换 admin-pass.js）</span>
+          <code class="pass-hash" id="passHashOut">—</code>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="admin-foot">
+    <span>可可叔叔的小屋 / 后台 v1.0</span>
+    <span>保存 ≠ 发布：别忘了导出 data.js</span>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="admin-pass.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

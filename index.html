@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>可可叔叔的小屋</title>
+<meta name="description" content="可可叔叔的小屋 —— 放点歌，放点游戏，也放一点日常。">
+<meta name="theme-color" content="#fafaf5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' fill='%23e63946' stroke='%231a1a2e' stroke-width='5'/%3E%3Cpath d='M14 30 32 15l18 15v20H14z' fill='%23f1c40f' stroke='%231a1a2e' stroke-width='4' stroke-linejoin='round'/%3E%3Crect x='27' y='37' width='10' height='13' fill='%231a1a2e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="house.css">
+</head>
+<body>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="brand" href="#top">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8H4z" fill="#f1c40f" stroke="#1a1a2e" stroke-width="2.6" stroke-linejoin="round"/><rect x="9.6" y="13.4" width="4.8" height="5.6" fill="#1a1a2e"/></svg>
+    </span>
+    <span class="brand-txt" id="brandTxt">可可叔叔的小屋</span>
+  </a>
+  <div class="nav">
+    <a href="#library">游戏库</a>
+    <a href="#vault">云盘</a>
+    <a href="#how">怎么玩</a>
+    <a href="admin.html" class="nav-admin">后台</a>
+    <button class="sound" id="soundBtn" type="button" aria-pressed="true" data-on="1">音效 ON</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" id="hero">
+    <div class="hero-core" id="heroCore">
+      <p class="eyebrow" id="heroEyebrow">KEKE'S HOUSE / 可可叔叔的小屋</p>
+
+      <div class="hero-mid" id="heroMid">
+        <button class="burst" id="burst" type="button" aria-label="黄色爆炸框，点击放大或旋转">
+          <svg id="burstSvg" viewBox="0 0 1000 460" preserveAspectRatio="none" aria-hidden="true">
+            <polygon id="burstShadow" fill="#1a1a2e" stroke="#1a1a2e" stroke-width="7" stroke-linejoin="round"/>
+            <polygon id="burstMain" fill="#f1c40f" stroke="#1a1a2e" stroke-width="7" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <h1 class="digits" id="digits" aria-label="小屋"></h1>
+      </div>
+
+      <p class="lead" id="heroLead">放点歌，放点游戏，也放一点日常。</p>
+      <p class="sub" id="heroSub">没有登录，没有加载条。门开着，进来随便翻。</p>
+
+      <div class="cta">
+        <a class="btn btn--primary" id="heroBtn1" href="#library">逛逛小屋</a>
+        <a class="btn btn--ghost" id="heroBtn2" href="#vault">打开云盘</a>
+      </div>
+
+      <div class="player" id="player" aria-label="音乐播放器">
+        <div class="disc" aria-hidden="true"><i></i></div>
+        <div class="p-info">
+          <p class="p-title" id="pTitle">还没有歌</p>
+          <p class="p-artist" id="pArtist">去后台加一首</p>
+          <div class="p-bar" id="pBar" role="slider" aria-label="播放进度" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pFill"></i></div>
+        </div>
+        <div class="p-ctl">
+          <button class="p-btn" id="pPrev" type="button" aria-label="上一首">‹</button>
+          <button class="p-btn play" id="pPlay" type="button" aria-label="播放">▶</button>
+          <button class="p-btn" id="pNext" type="button" aria-label="下一首">›</button>
+        </div>
+      </div>
+
+      <div class="hero-meta" id="heroMeta"></div>
+    </div>
+  </section>
+
+  <section class="vault" id="vault">
+    <div class="vault-card">
+      <div class="vault-left">
+        <p class="eyebrow" id="vaultEyebrow">KEKE'S CLOUD / 可可叔叔的云盘</p>
+        <h2 id="vaultTitle">可可叔叔的云盘</h2>
+        <p id="vaultSub">游戏包、图包和素材，都在里面。</p>
+        <div class="cta cta--left">
+          <a class="btn btn--primary" id="vaultGo" href="https://keke-drive.kekecloud4ad9.workers.dev/" target="_blank" rel="noopener">打开云盘 ↗</a>
+        </div>
+      </div>
+      <div class="vault-art" aria-hidden="true">
+        <svg viewBox="0 0 300 246">
+          <rect x="18" y="18" width="264" height="210" fill="#ffffff" stroke="#1a1a2e" stroke-width="3" transform="translate(7 7)" opacity=".32"/>
+          <rect x="18" y="18" width="264" height="210" fill="#ffffff" stroke="#1a1a2e" stroke-width="3"/>
+          <line x1="18" y1="88" x2="196" y2="88" stroke="#1a1a2e" stroke-width="3"/>
+          <line x1="18" y1="158" x2="196" y2="158" stroke="#1a1a2e" stroke-width="3"/>
+          <line x1="196" y1="18" x2="196" y2="228" stroke="#1a1a2e" stroke-width="3"/>
+          <rect x="46" y="42" width="34" height="34" fill="#1a1a2e" transform="translate(4 4)" opacity=".9"/>
+          <rect x="46" y="42" width="34" height="34" fill="#e63946" stroke="#1a1a2e" stroke-width="3"/>
+          <circle cx="126" cy="60" r="19" fill="#1a1a2e" transform="translate(4 4)"/>
+          <circle cx="126" cy="60" r="19" fill="#4ea8de" stroke="#1a1a2e" stroke-width="3"/>
+          <polygon points="66,112 84,142 48,142" fill="#1a1a2e" transform="translate(4 4)"/>
+          <polygon points="66,112 84,142 48,142" fill="#2ecc71" stroke="#1a1a2e" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="110" y="118" width="34" height="24" fill="#f1c40f" stroke="#1a1a2e" stroke-width="3"/>
+          <polygon points="86,176 100,196 86,216 72,196" fill="#1a1a2e" transform="translate(4 4)"/>
+          <polygon points="86,176 100,196 86,216 72,196" fill="#f1c40f" stroke="#1a1a2e" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="216" y="46" width="64" height="64" fill="#1a1a2e" transform="translate(4 4)"/>
+          <rect x="216" y="46" width="64" height="64" fill="#f1c40f" stroke="#1a1a2e" stroke-width="3"/>
+          <text x="248" y="96" text-anchor="middle" font-family="Arial Black, Segoe UI Black, Arial, sans-serif" font-size="46" font-weight="900" fill="#1a1a2e">K</text>
+          <circle cx="240" cy="164" r="20" fill="#ffffff" stroke="#1a1a2e" stroke-width="3"/>
+          <circle cx="240" cy="164" r="7" fill="#1a1a2e"/>
+          <rect x="236" y="184" width="8" height="30" fill="#ffffff" stroke="#1a1a2e" stroke-width="3"/>
+          <rect x="236" y="202" width="20" height="8" fill="#ffffff" stroke="#1a1a2e" stroke-width="3"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="library" id="library">
+    <div class="lib-head">
+      <div>
+        <p class="eyebrow eyebrow--flat" id="libEyebrow">GAME LIBRARY / SELECT</p>
+        <h2 id="libTitle">游戏库</h2>
+        <p class="count"><span id="libSub">一格一个，点开就能玩。</span><span id="libCount"></span></p>
+      </div>
+      <div class="filter" id="filter" role="group" aria-label="按分类筛选"></div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+    <p class="status" id="status" aria-live="polite">形状 26 个 / 拨一下鼠标 / 点空白处炸开</p>
+  </section>
+
+  <section class="library" id="how">
+    <div class="lib-head">
+      <div>
+        <p class="eyebrow eyebrow--flat" id="notesEyebrow">NOTES / 两条就够</p>
+        <h2 id="notesTitle">怎么玩</h2>
+      </div>
+    </div>
+    <div class="grid grid--notes" id="notesGrid"></div>
+    <p class="status" id="status2">按 R 重新随机配色 / 按 Esc 退出游戏 / 主页所有形状都是真的</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <span id="footLeft">可可叔叔的小屋&nbsp; / &nbsp;单文件&nbsp; / &nbsp;无外部依赖&nbsp; / &nbsp;v2.0</span>
+  <span><b id="footMusic">0</b> 首歌 · <b id="footGames">0</b> 个游戏 · 场上 <b id="shapeCount">0</b> 个形状</span>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="sound-hint" id="soundHint" type="button" hidden>♪ 点一下，开声音</button>
+
+<!-- ===================== 游戏浮层 ===================== -->
+<div class="overlay" id="overlay" hidden>
+  <div class="game" id="gameBox" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
+    <div class="game-head">
+      <div class="game-title">
+        <h3 id="gameTitle">形状打地鼠</h3>
+        <span>SHAPE WHACK / 30 SEC</span>
+      </div>
+      <button class="x" type="button" id="gQuit" aria-label="退出游戏">✕</button>
+    </div>
+
+    <div class="hud">
+      <div class="hud-item"><b id="gScore">0</b><span>分数</span></div>
+      <div class="hud-item"><b id="gCombo">×1</b><span>连击</span></div>
+      <div class="hud-item"><b id="gBest">0</b><span>最高</span></div>
+    </div>
+
+    <div class="timebar"><i id="gTime"></i></div>
+
+    <div class="board" id="gBoard"></div>
+
+    <p class="game-tip">
+      <span>点形状得分 / 点到黑叉扣 2 秒 / 点空会断连击</span>
+      <span id="gState">准备开始</span>
+    </p>
+
+    <div class="result" id="gResult" hidden>
+      <p>本局得分</p>
+      <div class="big" id="gFinal">0</div>
+      <h4 id="gVerdict">再来一局？</h4>
+      <p id="gBestLine">最高分 0</p>
+      <div class="row">
+        <button class="btn btn--primary btn--small" type="button" id="gAgain">再来一局</button>
+        <button class="btn btn--small" type="button" id="gBack">退出</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="house.js"></script>
+</body>
+</html>
