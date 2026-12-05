@@ -1,7 +1,7 @@
 # 可可叔叔的小屋
 
 线上地址：**https://kkyw666.github.io/keke-house/**（手机直接打开，可加到主屏幕）
-后台：**https://kkyw666.github.io/keke-house/admin.html** · 默认密码 **kekehouse**
+后台：**https://kkyw666.github.io/keke-house/admin.html** · 初始密码 kekehouse（已在面板改过，以你设置的为准）
 
 赛璐璐动画风的个人主页：歌单、游戏库、云盘入口。
 3px 黑边 + 硬阴影 + 高饱和纯色，背景形状能被鼠标拨开、点击炸开，标题字和贴纸可拖拽回弹。
@@ -26,7 +26,7 @@ Cloudflare Worker  keke-house-api  ──  KV（内容 JSON + 上传文件）
 
 ## 后台怎么用
 
-1. 打开 `admin.html`，输密码（默认 `kekehouse`）。
+1. 打开 `admin.html`，输密码（初始 `kekehouse`，现在以你改的为准）。
 2. 改文案 / 加歌 / 加游戏 / 传封面，停手约 1 秒自动保存到线上。
 3. 手机打开同一个后台，登录一次即可（token 存那台手机 30 天）。
 
