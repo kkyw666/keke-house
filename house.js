@@ -152,7 +152,7 @@ function renderText(){
 }
 
 /* ================= 播放器 ================= */
-var tracks = (DATA.music || []).filter(function(t){ return t && (t.title || t.url); });
+var tracks = [];
 var audio = new Audio();
 audio.preload = 'metadata';
 audio.volume = 0.85;
@@ -305,13 +305,18 @@ audio.addEventListener('error', function(){
   playing = false; paintPlayer();
   toast('这首歌加载不出来，换个链接试试');
 });
-paintPlayer();
-paintProgress();
-if(tracks.length && tracks[0].url){
-  audio.src = tracks[0].url;
-  audio.load();
-  setTimeout(startAutoplay, 80);
+function loadTracks(){
+  tracks = (DATA.music || []).filter(function(t){ return t && (t.title || t.url); });
+  ti = 0;
+  paintPlayer();
+  paintProgress();
+  if(tracks.length && tracks[0].url){
+    audio.src = tracks[0].url;
+    audio.load();
+    setTimeout(startAutoplay, 80);
+  }
 }
+paintPlayer();
 
 /* ================= 背景物理形状 ================= */
 var cv = $('bg'), ctx = cv.getContext('2d');
@@ -1058,17 +1063,51 @@ if(mq.addEventListener) mq.addEventListener('change', function(e){ setMotion(e.m
 setMotion(mq.matches);
 
 /* ================= 启动 ================= */
-renderText();
-renderGames();
-renderNotes();
-bindDigits();
+var API = (window.HOUSE_API || '').replace(/\/$/, '');
+
+function renderAll(){
+  site = DATA.site || site;
+  renderText();
+  renderGames();
+  renderNotes();
+  bindDigits();
+}
+
+function loadRemote(){
+  if(!API) return Promise.resolve(false);
+  var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 2500);
+  return fetch(API + '/api/site', {cache:'no-store', signal: ctrl ? ctrl.signal : undefined})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      clearTimeout(timer);
+      if(j && j.ok && j.data){
+        var next = merge(DEFAULTS, j.data);
+        DATA = next;
+        return true;
+      }
+      return false;
+    })
+    .catch(function(){ clearTimeout(timer); return false; });
+}
+
+renderAll();
 resize();
 seed(26);
 shapes.forEach(eject);
 draw();
 start();
+loadTracks();
 $('shapeCount').textContent = shapes.length;
 setStatus('形状 ' + shapes.length + ' 个 / 拨一下鼠标 / 点空白处炸开');
+
+loadRemote().then(function(applied){
+  if(!applied) return;
+  renderAll();
+  loadTracks();
+  resize();
+  setStatus('已从线上读取最新内容');
+});
 
 if(location.hash === '#play') setTimeout(openWhack, 80);
 if(location.hash === '#vault') setTimeout(function(){ $('vault').scrollIntoView({block:'center'}); }, 60);

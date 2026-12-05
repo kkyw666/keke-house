@@ -39,7 +39,7 @@
     <span class="brand-txt">小屋后台</span>
   </a>
   <div class="nav admin-top-actions">
-    <button class="btn btn--primary" type="button" id="btnSave">立即发布</button>
+    <button class="btn btn--primary" type="button" id="btnSave">立即保存</button>
     <a class="btn" href="index.html" target="_blank" rel="noopener">打开小屋 ↗</a>
     <button class="btn btn--plain" type="button" id="btnLock">锁定</button>
   </div>
@@ -49,7 +49,7 @@
   <div class="admin-head">
     <p class="eyebrow">ADMIN / 内容管理</p>
     <h1>小屋<em>后台</em></h1>
-    <p class="sub">改完会自动发布到 GitHub（第一次先在「导入导出」里填一次 token）。约 1 分钟后，手机刷新就是新内容。</p>
+    <p class="sub">改完自动保存到「小屋服务」，手机刷新就是新的。不用导出、不用 token。</p>
     <div class="save-state" id="saveState">已就绪</div>
   </div>
 
@@ -144,8 +144,8 @@
   <!-- ============ 数据 ============ -->
   <section class="panel" id="panel-data" role="tabpanel" hidden>
     <div class="section">
-      <h2><span class="num">07</span>存到哪儿</h2>
-      <p class="hint">你改的所有内容先存在本机浏览器的 localStorage（键名 <code>keke-house-data</code>）。换电脑、换浏览器、清缓存都会丢。要让内容真正属于这个站点，请导出 data.js 覆盖根目录里的文件。</p>
+      <h2><span class="num">07</span>内容存在哪儿</h2>
+      <p class="hint">改完自动存到「小屋服务」（Cloudflare KV），手机刷新就是新的。这台设备只留一份草稿缓存，清掉不影响线上。换设备先点「拉取线上最新」。</p>
       <div class="fields">
         <div class="field field--wide">
           <span>当前内容（只读预览）</span>
@@ -153,21 +153,23 @@
         </div>
       </div>
       <div class="danger-zone" style="margin-top:14px">
+        <button class="btn btn--small btn--primary" type="button" id="btnPull">拉取线上最新</button>
         <button class="btn btn--small" type="button" id="btnCopy">复制 JSON</button>
         <button class="btn btn--small" type="button" id="btnImport">导入 JSON</button>
         <input type="file" id="importFile" accept=".json,.js,application/json,text/javascript" hidden>
-        <button class="btn btn--small btn--primary" type="button" id="btnExport2">导出 data.js</button>
+        <button class="btn btn--small" type="button" id="btnExport2">导出备份 data.js</button>
         <button class="btn btn--small btn--danger" type="button" id="btnReset">恢复默认</button>
-        <button class="btn btn--small" type="button" id="btnClear">清空本机保存</button>
+        <button class="btn btn--small" type="button" id="btnClear">清除本机草稿</button>
       </div>
+      <small id="publishState" style="display:block;margin-top:10px">正在连接小屋服务…</small>
     </div>
 
     <div class="section">
-      <h2><span class="num">08</span>怎么放音乐和封面</h2>
+      <h2><span class="num">08</span>传音乐 / 传图片</h2>
       <p class="hint">
-        1. 音乐：在「音乐」页签点「上传音频到 music/」，填好 token 就能直接传（≤25MB）；也可以直接填在线直链。<br>
-        2. 封面：选本地图片会先压到 720px 存在本机预览；点「发布到线上」时会自动传进 <code>images/</code>，data.js 里只留路径。<br>
-        3. 发布：上面第 09 节填一次 token，之后每次改完点「发布到线上」，约 1 分钟手机刷新就是新内容。
+        1. 音乐：在「音乐」页签点「上传音频」，≤25MB，传完自动填好地址。<br>
+        2. 封面：选本地图片会自动压到 720px 再上传，卡片立刻用上。<br>
+        3. 都在「小屋服务」里，手机和电脑看到的是一份内容。
       </p>
       <div class="danger-zone">
         <a class="btn btn--small" href="index.html" target="_blank" rel="noopener">打开首页看看</a>
@@ -175,59 +177,32 @@
     </div>
 
     <div class="section">
-      <h2><span class="num">09</span>一键发布</h2>
-      <p class="hint">填一次 GitHub token，之后每次改完点「发布到线上」就行，不用再导出文件、不用 git push。发布后 GitHub Pages 会自己重建，约 1 分钟生效。</p>
+      <h2><span class="num">09</span>后台密码</h2>
+      <p class="hint">密码存在「小屋服务」里，改完所有设备都生效。改密码要填当前密码。</p>
       <div class="fields">
-        <label class="field field--wide"><span>GitHub Token（只存在这台设备）</span>
-          <input type="password" id="ghToken" autocomplete="off" placeholder="github_pat_… 或 ghp_…">
-          <small>Fine-grained token：只勾这个仓库，权限 Contents = Read and write。不会写进网页源码。</small>
-        </label>
-        <label class="field"><span>仓库</span><input type="text" id="ghRepo" value="kkyw666/keke-house"></label>
-        <label class="field"><span>分支</span><input type="text" id="ghBranch" value="main"></label>
-        <label class="field"><span>文件路径</span><input type="text" id="ghPath" value="data.js"></label>
-        <label class="field field--wide checkline"><input type="checkbox" id="ghRemember" checked> <span>在这台设备上记住 token</span></label>
-        <div class="field field--wide">
-          <span>操作</span>
-          <div class="file-row">
-            <button class="btn btn--small btn--primary" type="button" id="btnPublish">发布到线上</button>
-            <button class="btn btn--small" type="button" id="btnPull">拉取线上最新</button>
-          </div>
-          <small id="publishState">还没发布过。</small>
-        </div>
-      </div>
-    </div>
-
-    <div class="section">
-      <h2><span class="num">10</span>后台密码</h2>
-      <p class="hint">改完先在本机生效（当前浏览器）。要让所有设备、所有人都用新密码：把下面生成的哈希，替换 <code>admin-pass.js</code> 里的那一串。</p>
-      <div class="fields">
+        <label class="field"><span>当前密码</span><input type="password" id="oldPass" autocomplete="current-password"></label>
         <label class="field"><span>新密码（至少 4 位）</span><input type="password" id="newPass" autocomplete="new-password"></label>
         <label class="field"><span>再来一次</span><input type="password" id="newPass2" autocomplete="new-password"></label>
         <div class="field field--wide">
           <span>操作</span>
           <div class="file-row">
-            <button class="btn btn--small btn--primary" type="button" id="btnSetPass">生成哈希并保存到本机</button>
-            <button class="btn btn--small" type="button" id="btnResetPass">恢复 admin-pass.js 的密码</button>
+            <button class="btn btn--small btn--primary" type="button" id="btnSetPass">修改密码</button>
           </div>
-        </div>
-        <div class="field field--wide">
-          <span>生成的哈希（替换 admin-pass.js）</span>
-          <code class="pass-hash" id="passHashOut">—</code>
         </div>
       </div>
     </div>
   </section>
 
   <div class="admin-foot">
-    <span>可可叔叔的小屋 / 后台 v1.1</span>
-    <span>改完自动发布到 GitHub · 约 1 分钟生效</span>
+    <span>可可叔叔的小屋 / 后台 v2.0</span>
+    <span>改完自动保存到小屋服务 · 刷新即生效</span>
   </div>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="data.js"></script>
-<script src="admin-pass.js"></script>
+<script src="api.js"></script>
 <script src="admin.js"></script>
 </body>
 </html>

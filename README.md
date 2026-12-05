@@ -1,61 +1,73 @@
 # 可可叔叔的小屋
 
 线上地址：**https://kkyw666.github.io/keke-house/**（手机直接打开，可加到主屏幕）
-扫码：https://kkyw666.github.io/keke-house/qr.png
+后台：**https://kkyw666.github.io/keke-house/admin.html** · 默认密码 **kekehouse**
 
-赛璐璐动画风的个人主页：一首歌、几格游戏、一个云盘入口。
+赛璐璐动画风的个人主页：歌单、游戏库、云盘入口。
 3px 黑边 + 硬阴影 + 高饱和纯色，背景形状能被鼠标拨开、点击炸开，标题字和贴纸可拖拽回弹。
 
-## 文件
+## 架构
 
-| 文件 | 作用 |
-|---|---|
-| `index.html` | 首页 |
-| `admin.html` | 后台：文案、音乐、游戏、封面、发布 |
-| `data.js` | 线上内容（后台自动写这个文件） |
-| `house.css` / `house.js` | 首页样式与逻辑 |
-| `admin.css` / `admin.js` | 后台样式与逻辑 |
-| `admin-pass.js` | 后台密码哈希 |
-| `music/` | 上传的音频 |
-| `images/` | 上传的图片 |
-| `sw.js` / `manifest.webmanifest` | 离线缓存 / 加到主屏幕 |
+```
+GitHub Pages（静态页面）
+        │  GET /api/site
+        ▼
+Cloudflare Worker  keke-house-api  ──  KV（内容 JSON + 上传文件）
+        ▲
+        │  密码登录 → token；保存 / 上传
+        │
+后台 admin.html（电脑、手机都能进）
+```
+
+- 页面本身在 Pages；内容、音乐、图片都在 Worker 的 KV 里。
+- 后台改完自动存到服务，刷新首页就是新的，不用导出、不用 git push、不用 token。
+- 文件走 `/api/file/...`，支持 Range（音乐能拖进度）。
+- Worker 源码在 `worker/`，`wrangler.toml` 绑定了 KV；`api.js` 里是服务地址。
 
 ## 后台怎么用
 
-1. 打开 `admin.html`，密码默认 **kekehouse**。
-2. 第一次：进「导入导出」→「一键发布」→ 填 GitHub token → 勾「记住」。
-   - 建一个 Fine-grained token：Repository access 只选 `kkyw666/keke-house`，Permissions → Contents = **Read and write**。
-   - token 只存在你这台设备的浏览器里，不会写进网页。
-3. 之后改任何东西，停手约 3 秒就**自动提交到 GitHub**；也可以点右上角「立即发布」。
-4. GitHub Pages 自己重建，约 1 分钟手机刷新就是新内容。
+1. 打开 `admin.html`，输密码（默认 `kekehouse`）。
+2. 改文案 / 加歌 / 加游戏 / 传封面，停手约 1 秒自动保存到线上。
+3. 手机打开同一个后台，登录一次即可（token 存那台手机 30 天）。
 
 ### 传音乐
 
-「音乐」页签 → `上传音频到 music/`（≤25MB，需要 token）→ 自动填好路径。
-也可以直接填在线直链。上传完会自动发布。
+「音乐」页签 →「上传音频」，≤25MB，传完自动填地址并保存。
 
 ### 传图片
 
-游戏封面：选本地图片，会压到 720px 存在草稿里预览；点发布时自动传进 `images/`，`data.js` 里只留路径。
-音乐封面同理。也可以直接填图片网址。
+游戏封面选本地图，自动压到 720px JPEG 再上传；音乐封面也可以填图片地址。
 
-### 换设备 / 手机
+### 改密码
 
-- 手机后台一样能用，只是 token 要在手机上再填一次（存那台手机的浏览器）。
-- 换设备前先点「拉取线上最新」，免得用旧内容覆盖。
+「导入导出」→「后台密码」→ 当前密码 + 新密码。服务端立即生效，所有设备下次登录用新密码。
 
-## 后台密码
+### 换设备
 
-- 默认 **kekehouse**；「导入导出」最下面可以改。
-- 改完只在本机立即生效；要让所有设备都用新密码，把生成的哈希替换 `admin-pass.js` 的 `window.ADMIN_HASH`。
-- 这是纯前端门锁，能挡随手点进来的人。真要严格，用 Cloudflare Access 或不部署 `admin.html`。
+先点「拉取线上最新」，避免用本地旧草稿覆盖。
 
-## 边界 & 提醒
+## 本地开发 / 部署
 
-- 自动发布依赖你浏览器里的 token：token 泄露 = 别人能改仓库，别在公用电脑勾「记住」。
-- Pages 重建约 1 分钟；浏览器缓存最多再拖 10 分钟，强制刷新可立即看到。
-- 「导出 data.js / 导入 JSON」还在，作为备份和批量恢复用，不是日常流程。
-- 断网也能打开：Service Worker 用上次缓存（网络优先）。
+```bash
+# Worker（需要 wrangler 登录 Cloudflare）
+cd worker
+wrangler deploy
+# 首次：创建 KV、设置初始密码
+wrangler kv namespace create HOUSE     # 把 id 填进 wrangler.toml
+wrangler secret put ADMIN_PASS         # 初始密码
+wrangler secret put TOKEN_SECRET       # 随便一串长随机
+```
+
+页面：`git push` 到 GitHub，Pages 自动发布。
+
+> 忘了后台密码：KV 里删掉 `pass` 这条，再用 `ADMIN_PASS` 重新登录并设新密码。
+
+## 边界
+
+- KV 免费额度：1GB 存储、每天 10 万读 / 1 千写；个人站够用。单文件 ≤25MB。
+- 密码登录有 8 次/10 分钟 的失败锁定。
+- 页面能离线打开（Service Worker 缓存），但后台保存和上传需要联网。
+- 「导出备份 data.js / 导入 JSON」还在，只作备份。
 
 ## 键盘
 

@@ -1,0 +1,8 @@
+name = "keke-house-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# 站点内容 + 上传文件都放这个 KV
+[[kv_namespaces]]
+binding = "HOUSE"
+id = "4cc2d86a4bdf46ae9e1bb4156761479f"

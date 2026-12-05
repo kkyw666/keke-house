@@ -1,11 +1,16 @@
 /* =========================================================
-   可可叔叔的小屋 · 后台脚本
-   改内容 -> 存 localStorage -> 导出 data.js 发布
+   可可叔叔的小屋 · 后台
+   服务：Cloudflare Worker + KV（api.js 里的 HOUSE_API）
+   - 密码登录，token 存本机
+   - 改动自动保存到服务
+   - 音乐 / 图片直接上传到服务
    ========================================================= */
 (function(){
 'use strict';
 
 var doc = document;
+var API = (window.HOUSE_API || '').replace(/\/$/, '');
+var TOKEN_KEY = 'keke-api-token';
 var KEY = 'keke-house-data-v2';
 var $ = function(id){ return doc.getElementById(id); };
 var $all = function(sel, root){ return [].slice.call((root || doc).querySelectorAll(sel)); };
@@ -23,10 +28,7 @@ function esc(s){
 }
 function getPath(o, p){
   var ks = p.split('.'), cur = o;
-  for(var i = 0; i < ks.length; i++){
-    if(cur == null) return undefined;
-    cur = cur[ks[i]];
-  }
+  for(var i = 0; i < ks.length; i++){ if(cur == null) return undefined; cur = cur[ks[i]]; }
   return cur;
 }
 function setPath(o, p, v){
@@ -38,56 +40,15 @@ function setPath(o, p, v){
   }
   cur[ks[ks.length - 1]] = v;
 }
-
-/* ================= 后台密码 ================= */
-var PASS_STORE = 'keke-admin-hash';
-var SESSION_KEY = 'keke-admin-ok';
-function sha256(text){
-  if(!(window.crypto && crypto.subtle)) return Promise.reject(new Error('no-crypto'));
-  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function(buf){
-    return [].map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
-  });
+function stamp(){
+  var d = new Date();
+  return d.toLocaleTimeString('zh-CN', {hour12: false}).slice(0, 5);
 }
-(function gate(){
-  var box = $('gate'), form = $('gateForm'), input = $('gatePass'), err = $('gateErr');
-  if(!box || !form || !input) return;
-  var saved = null;
-  try{ saved = localStorage.getItem(PASS_STORE); }catch(_){}
-  var target = saved || window.ADMIN_HASH || '';
-  function unlock(){
-    doc.body.classList.remove('locked');
-    box.hidden = true;
-  }
-  try{
-    if(sessionStorage.getItem(SESSION_KEY) === '1'){ unlock(); return; }
-  }catch(_){}
-  setTimeout(function(){ try{ input.focus(); }catch(_){} }, 80);
-  form.addEventListener('submit', function(e){
-    e.preventDefault();
-    err.hidden = true;
-    var pw = input.value;
-    if(!pw){ fail(); return; }
-    sha256(pw).then(function(h){
-      if(target && h === target){
-        try{ sessionStorage.setItem(SESSION_KEY, '1'); }catch(_){}
-        unlock();
-      } else fail();
-    }, function(){
-      err.textContent = '这个浏览器不支持密码校验，换 Chrome / Edge 试试';
-      err.hidden = false;
-    });
-  });
-  function fail(){
-    err.hidden = false;
-    var card = box.querySelector('.gate-card');
-    if(card){
-      card.classList.remove('shake');
-      void card.offsetWidth;
-      card.classList.add('shake');
-    }
-    input.select();
-  }
-})();
+
+/* ================= token ================= */
+function getToken(){ try{ return localStorage.getItem(TOKEN_KEY) || ''; }catch(_){ return ''; } }
+function setToken(t){ try{ localStorage.setItem(TOKEN_KEY, t); }catch(_){} }
+function clearToken(){ try{ localStorage.removeItem(TOKEN_KEY); }catch(_){} }
 
 /* ================= 状态 ================= */
 var DEFAULTS = clone(window.SITE_DATA || {site:{}, music:[], games:[]});
@@ -125,46 +86,170 @@ function toast(msg, ms){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function(){ toastEl.removeAttribute('data-on'); }, ms || 2400);
 }
-
-/* ================= 保存 ================= */
-var saveTimer = 0, dirtyFlag = false;
 function setStateLabel(text, mode){
   var el = $('saveState');
+  if(!el) return;
   el.textContent = text;
   el.setAttribute('data-dirty', mode === 'dirty' ? '1' : '0');
   el.setAttribute('data-err', mode === 'err' ? '1' : '0');
 }
-function stamp(){
-  var d = new Date();
-  return d.toLocaleTimeString('zh-CN', {hour12: false}).slice(0, 5);
+function setPublish(msg, isErr){
+  var el = $('publishState');
+  if(!el) return;
+  el.textContent = msg;
+  if(isErr) el.setAttribute('data-err', '1'); else el.removeAttribute('data-err');
 }
-function saveNow(silent){
+
+/* ================= 服务接口 ================= */
+async function apiLogin(password){
+  var r = await fetch(API + '/api/login', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({password: password})
+  });
+  var j = await r.json().catch(function(){ return {}; });
+  if(!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  setToken(j.token);
+  return j.token;
+}
+async function apiCheck(){
+  var token = getToken();
+  if(!token) return false;
   try{
-    localStorage.setItem(KEY, JSON.stringify(state));
-    dirtyFlag = false;
-    var hasTok = false;
-    try{ hasTok = !!($('ghToken').value || '').trim(); }catch(_){}
-    setStateLabel(hasTok ? '草稿已存 · 等自动发布' : '已保存到本机 · ' + stamp(), 'ok');
-    $('jsonView').value = JSON.stringify(state, null, 2);
-    if(!silent) toast('已保存到本机 / 刷新首页生效');
+    var r = await fetch(API + '/api/check', {headers: {Authorization: 'Bearer ' + token}});
+    var j = await r.json().catch(function(){ return {}; });
+    return !!(r.ok && j.ok);
+  }catch(_){ return false; }
+}
+async function apiSave(silent){
+  var token = getToken();
+  if(!token){ setStateLabel('未登录', 'err'); if(!silent) toast('先登录'); return false; }
+  try{
+    var r = await fetch(API + '/api/save', {
+      method: 'POST',
+      headers: {Authorization: 'Bearer ' + token, 'Content-Type': 'application/json'},
+      body: JSON.stringify(state)
+    });
+    var j = await r.json().catch(function(){ return {}; });
+    if(r.status === 401){ clearToken(); location.reload(); return false; }
+    if(!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    setStateLabel('已保存到小屋服务 · ' + stamp(), 'ok');
+    setPublish('线上内容已更新 · ' + stamp());
+    if(!silent) toast('已保存到线上');
     return true;
   }catch(err){
-    setStateLabel('存不下了 · ' + (err && err.name || 'QuotaExceeded'), 'err');
-    toast('本地空间不够了：图片太大。压小一点，或改用图片网址', 4000);
+    setStateLabel('保存失败：' + err.message, 'err');
+    if(!silent) toast('保存失败：' + err.message, 4000);
     return false;
   }
 }
-function touch(){
-  dirtyFlag = true;
-  var hasTok = false;
-  try{ hasTok = !!($('ghToken').value || '').trim(); }catch(_){}
-  setStateLabel(hasTok ? '改了，自动发布中…' : '改了，先存在本机', 'dirty');
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(function(){ saveNow(true); }, 450);
-  schedulePublish();
+async function apiUpload(file, name){
+  var token = getToken();
+  if(!token) throw new Error('先登录');
+  var r = await fetch(API + '/api/upload?name=' + encodeURIComponent(name), {
+    method: 'POST',
+    headers: {Authorization: 'Bearer ' + token, 'Content-Type': file.type || 'application/octet-stream'},
+    body: file
+  });
+  if(r.status === 401){ clearToken(); location.reload(); throw new Error('登录过期'); }
+  var j = await r.json().catch(function(){ return {}; });
+  if(!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return API + j.url;
+}
+async function apiPull(){
+  var r = await fetch(API + '/api/site', {cache: 'no-store'});
+  var j = await r.json();
+  if(!j || !j.ok) throw new Error('服务没有返回内容');
+  return j.data;
+}
+async function syncFromServer(silent){
+  try{
+    var data = await apiPull();
+    if(!data) return false;
+    state = merge(clone(ORIGINAL), data);
+    ensureState();
+    hydrate();
+    renderMusic();
+    renderGames();
+    var jv = $('jsonView');
+    if(jv) jv.value = JSON.stringify(state, null, 2);
+    setPublish('已读取线上内容 · ' + stamp());
+    return true;
+  }catch(err){
+    if(!silent) toast('读取失败：' + err.message, 4000);
+    setPublish('读取失败：' + err.message, true);
+    return false;
+  }
+}
+async function apiPassword(oldPw, newPw){
+  var token = getToken();
+  var r = await fetch(API + '/api/password', {
+    method: 'POST',
+    headers: {Authorization: 'Bearer ' + token, 'Content-Type': 'application/json'},
+    body: JSON.stringify({old: oldPw, new: newPw})
+  });
+  var j = await r.json().catch(function(){ return {}; });
+  if(!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return true;
 }
 
-/* ================= 表单填充 ================= */
+/* ================= 密码门 ================= */
+(function gate(){
+  var box = $('gate'), form = $('gateForm'), input = $('gatePass'), err = $('gateErr');
+  if(!box || !form || !input) return;
+  var btn = form.querySelector('button[type="submit"]');
+  function unlock(){
+    doc.body.classList.remove('locked');
+    box.hidden = true;
+    setStateLabel('已登录', 'ok');
+    syncFromServer(true);
+  }
+  function fail(msg){
+    err.textContent = msg || '密码不对，再试一次。';
+    err.hidden = false;
+    var card = box.querySelector('.gate-card');
+    if(card){ card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+    input.select();
+  }
+  function showGate(msg){
+    if(msg) fail(msg);
+    setTimeout(function(){ try{ input.focus(); }catch(_){} }, 80);
+  }
+  if(getToken()){
+    apiCheck().then(function(ok){
+      if(ok) unlock();
+      else { clearToken(); showGate(); }
+    });
+  } else showGate();
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    err.hidden = true;
+    var pw = input.value;
+    if(!pw){ fail('请输入密码'); return; }
+    btn.disabled = true; btn.textContent = '进入中…';
+    try{
+      await apiLogin(pw);
+      unlock();
+      toast('进来了');
+    }catch(ex){
+      fail(ex.message === 'Failed to fetch' ? '连不上小屋服务' : ex.message);
+    }
+    btn.disabled = false; btn.textContent = '进入后台';
+  });
+})();
+
+/* ================= 本地草稿 ================= */
+var saveTimer = 0;
+function touch(){
+  setStateLabel('改了，正在保存…', 'dirty');
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(_){}
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){ apiSave(true); }, 1200);
+  var jv = $('jsonView');
+  if(jv) jv.value = JSON.stringify(state, null, 2);
+}
+
+/* ================= 表单 ================= */
 function hydrate(scope){
   $all('[data-path]', scope).forEach(function(el){
     var v = getPath(state, el.getAttribute('data-path'));
@@ -174,7 +259,6 @@ function hydrate(scope){
   });
 }
 
-/* ================= tab ================= */
 var tabs = $all('.tab'), panels = $all('.panel');
 tabs.forEach(function(t){
   t.addEventListener('click', function(){
@@ -185,7 +269,6 @@ tabs.forEach(function(t){
   });
 });
 
-/* ================= 输入 ================= */
 doc.addEventListener('input', function(e){
   var el = e.target, p = el.getAttribute && el.getAttribute('data-path');
   if(!p) return;
@@ -194,7 +277,7 @@ doc.addEventListener('input', function(e){
   setPath(state, p, v);
   if(/\.cover$/.test(p)) paintCover(p, v);
   if(/\.url$/.test(p)) paintAudio(p, v);
-  if(p === 'site.brand'){ doc.title = (v || '小屋') + ' / 后台'; }
+  if(p === 'site.brand') doc.title = (v || '小屋') + ' / 后台';
   touch();
 });
 doc.addEventListener('change', function(e){
@@ -202,16 +285,8 @@ doc.addEventListener('change', function(e){
   if(el.matches && el.matches('[data-img]')){
     var i = parseInt(el.getAttribute('data-img'), 10);
     var f = el.files && el.files[0];
-    if(!f || !state.games[i]) return;
-    readImage(f, function(dataUrl){
-      state.games[i].cover = dataUrl;
-      var field = doc.querySelector('[data-path="games.' + i + '.cover"]');
-      if(field) field.value = dataUrl;
-      paintCover('games.' + i + '.cover', dataUrl);
-      touch();
-      renderGames();
-      toast('封面已换 / 压到 720px，约 ' + Math.round(dataUrl.length / 1024) + ' KB');
-    });
+    if(f && state.games[i]) uploadCover(f, i);
+    el.value = '';
   }
   if(el.matches && el.matches('[data-audio-upload]')){
     var j = parseInt(el.getAttribute('data-audio-upload'), 10);
@@ -232,8 +307,7 @@ function paintAudio(path, src){
   if(au){ if(src) au.src = src; else au.removeAttribute('src'); }
 }
 
-/* 图片压缩 */
-function readImage(file, cb){
+function compressImage(file, cb){
   var fr = new FileReader();
   fr.onload = function(){
     var img = new Image();
@@ -245,7 +319,7 @@ function readImage(file, cb){
       var g = c.getContext('2d');
       g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
       g.drawImage(img, 0, 0, c.width, c.height);
-      cb(c.toDataURL('image/jpeg', 0.82));
+      c.toBlob(function(blob){ cb(blob); }, 'image/jpeg', 0.82);
     };
     img.onerror = function(){ toast('这张图读不出来，换一张'); };
     img.src = fr.result;
@@ -254,19 +328,54 @@ function readImage(file, cb){
   fr.readAsDataURL(file);
 }
 
-/* ================= 音乐列表 ================= */
+async function uploadCover(file, i){
+  try{
+    setStateLabel('正在上传封面…', 'dirty');
+    var blob = await new Promise(function(res){ compressImage(file, res); });
+    if(!blob) throw new Error('图片处理失败');
+    var url = await apiUpload(blob, 'images/' + Date.now() + '.jpg');
+    state.games[i].cover = url;
+    var field = doc.querySelector('[data-path="games.' + i + '.cover"]');
+    if(field) field.value = url;
+    paintCover('games.' + i + '.cover', url);
+    touch();
+    renderGames();
+    toast('封面已上传 / 约 ' + Math.round(blob.size / 1024) + ' KB');
+  }catch(err){
+    toast('上传失败：' + err.message, 4000);
+    setStateLabel('上传失败：' + err.message, 'err');
+  }
+}
+async function uploadAudio(file, i){
+  try{
+    if(file.size > 25 * 1024 * 1024){ toast('音频超过 25MB'); return; }
+    setStateLabel('正在上传音频…', 'dirty');
+    var ext = (file.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp3';
+    var url = await apiUpload(file, 'music/' + Date.now() + '-track.' + ext);
+    state.music[i].url = url;
+    var field = doc.querySelector('[data-path="music.' + i + '.url"]');
+    if(field) field.value = url;
+    var au = doc.querySelector('audio[data-audio="music.' + i + '.url"]');
+    if(au) au.src = url;
+    touch();
+    toast('音频已上传');
+  }catch(err){
+    toast('上传失败：' + err.message, 4000);
+    setStateLabel('上传失败：' + err.message, 'err');
+  }
+}
+
+/* ================= 字段 ================= */
 var COLORS = ['#e63946', '#4ea8de', '#2ecc71', '#f1c40f', '#1a1a2e'];
 function fieldHTML(label, path, value, opts){
   opts = opts || {};
-  var tag = opts.textarea ? 'textarea' : 'input';
-  var type = opts.type || 'text';
   var attrs = 'data-path="' + path + '"';
   if(opts.placeholder) attrs += ' placeholder="' + esc(opts.placeholder) + '"';
   if(opts.maxlength) attrs += ' maxlength="' + opts.maxlength + '"';
   var control = opts.textarea
     ? '<textarea ' + attrs + '>' + esc(value) + '</textarea>'
-    : '<input type="' + type + '" ' + attrs + ' value="' + esc(value) + '">';
-  return '<label class="field' + (opts.wide ? ' field--wide' : '') + '"><span>' + label + '</span>' + control + (opts.note ? '<small>' + opts.note + '</small>' : '') + '</label>';
+    : '<input type="' + (opts.type || 'text') + '" ' + attrs + ' value="' + esc(value) + '">';
+  return '<label class="field' + (opts.wide ? ' field--wide' : '') + '"><span>' + label + '</span>' + control + '</label>';
 }
 function selectHTML(label, path, value, options, wide){
   var s = '<label class="field' + (wide ? ' field--wide' : '') + '"><span>' + label + '</span><select data-path="' + path + '">';
@@ -285,6 +394,7 @@ function swatchesHTML(path, value){
   return s + '</div></div>';
 }
 
+/* ================= 音乐 ================= */
 function renderMusic(){
   var box = $('musicList');
   if(!state.music.length){
@@ -303,21 +413,22 @@ function renderMusic(){
       '<div class="fields">' +
         fieldHTML('标题', p + 'title', m.title, {placeholder: '歌名'}) +
         fieldHTML('副标题 / 歌手', p + 'artist', m.artist, {placeholder: '小屋歌单 · 01'}) +
-        fieldHTML('音频链接', p + 'url', m.url, {wide: true, placeholder: 'music/song.mp3 或 https://…/song.mp3'}) +
+        fieldHTML('音频链接', p + 'url', m.url, {wide: true, placeholder: '上传后自动填写，也可以贴直链'}) +
         fieldHTML('封面图（可空）', p + 'cover', m.cover, {wide: true, placeholder: 'https://…jpg'}) +
-        '<div class="field field--wide"><span>试听 / 上传</span><audio controls preload="none" data-audio="' + p + 'url" src="' + esc(m.url || '') + '"></audio></div>' +
-        '<div class="field field--wide"><span>上传音频到 music/</span><div class="file-row"><input type="file" accept="audio/*" data-audio-upload="' + i + '"><span class="mini-note">需要先填 GitHub token，≤25MB</span></div></div>' +
+        '<div class="field field--wide"><span>试听</span><audio controls preload="none" data-audio="' + p + 'url" src="' + esc(m.url || '') + '"></audio></div>' +
+        '<div class="field field--wide"><span>上传音频</span><div class="file-row"><input type="file" accept="audio/*" data-audio-upload="' + i + '"><span class="mini-note">直接存到小屋服务，≤25MB</span></div></div>' +
       '</div>' +
     '</div>';
   }).join('');
   hydrate(box);
 }
 
+/* ================= 游戏 ================= */
 function renderGames(){
   var box = $('gameList');
+  var artOpts = [['whack','打地鼠'],['color','双圆'],['memory','四格'],['stack','叠塔'],['word','字块'],['pixel','箭头'],['sound','波浪'],['dice','骰子'],['house','小屋']];
   box.innerHTML = state.games.map(function(g, i){
     var p = 'games.' + i + '.';
-    var artOpts = [['whack','打地鼠'],['color','双圆'],['memory','四格'],['stack','叠塔'],['word','字块'],['pixel','箭头'],['sound','波浪'],['dice','骰子'],['house','小屋']];
     return '<div class="item">' +
       '<div class="item-head"><b>' + String(i + 1).padStart(2, '0') + ' / ' + esc(g.title || '未命名') + '</b>' +
         '<div class="item-tools">' +
@@ -335,11 +446,11 @@ function renderGames(){
         fieldHTML('链接（留空用内置）', p + 'link', g.link, {placeholder: 'game/xxx.html 或 https://…'}) +
         selectHTML('内置封面图形', p + 'art', g.art || 'house', artOpts) +
         swatchesHTML(p + 'color', g.color || '#4ea8de') +
-        fieldHTML('封面图网址（可空）', p + 'cover', g.cover, {wide: true, placeholder: 'https://…jpg 或留空'}) +
+        fieldHTML('封面图链接（上传后自动填）', p + 'cover', g.cover, {wide: true, placeholder: 'https://… 或留空'}) +
         '<div class="field field--wide"><span>封面预览</span>' +
           '<div class="cover-preview"><img data-preview="' + p + 'cover" ' + (g.cover ? 'src="' + esc(g.cover) + '"' : 'hidden') + ' alt=""><span>未选封面时用左边内置图形</span></div>' +
         '</div>' +
-        '<div class="field field--wide"><span>选本地封面（自动压缩）</span><div class="file-row"><input type="file" accept="image/*" data-img="' + i + '"><span class="mini-note">压到 720px / JPEG</span></div></div>' +
+        '<div class="field field--wide"><span>上传封面</span><div class="file-row"><input type="file" accept="image/*" data-img="' + i + '"><span class="mini-note">自动压到 720px 再传</span></div></div>' +
       '</div>' +
     '</div>';
   }).join('');
@@ -347,7 +458,7 @@ function renderGames(){
   hydrate(box);
 }
 
-/* 列表工具：上移 / 下移 / 删除 */
+/* 列表工具 */
 doc.addEventListener('click', function(e){
   var b = e.target.closest ? e.target.closest('[data-act]') : null;
   if(b){
@@ -383,7 +494,7 @@ $('btnAddMusic').addEventListener('click', function(){
   state.music.push({title: '新歌', artist: '', url: '', cover: ''});
   renderMusic();
   touch();
-  toast('加了一首 / 填上音频链接就能播');
+  toast('加了一首 / 填链接或上传音频');
 });
 $('btnAddGame').addEventListener('click', function(){
   state.games.push({id: 'game-' + Date.now(), title: '新游戏', sub: 'NEW GAME', desc: '', kind: '其它', mode: '单机', meta: '自定 · 单人', color: '#4ea8de', art: 'house', cover: '', link: '', live: false});
@@ -392,34 +503,24 @@ $('btnAddGame').addEventListener('click', function(){
   toast('加了一格 / 填标题、封面和链接');
 });
 
-/* ================= 导入导出 ================= */
+/* ================= 导入导出 / 重置 ================= */
 function exportData(){
   var text = 'window.SITE_DATA = ' + JSON.stringify(state, null, 2) + ';\n';
-  try{
-    var blob = new Blob([text], {type: 'text/javascript;charset=utf-8'});
-    var a = doc.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'data.js';
-    doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
-    toast('已导出 data.js / 覆盖站点根目录里的同名文件');
-  }catch(err){
-    toast('导出失败：' + (err && err.message || err));
-  }
+  var blob = new Blob([text], {type: 'text/javascript;charset=utf-8'});
+  var a = doc.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'data.js';
+  doc.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+  toast('已导出备份 data.js');
 }
-var expBtn = $('btnExport');
-if(expBtn) expBtn.addEventListener('click', exportData);
 $('btnExport2').addEventListener('click', exportData);
 $('btnSave').addEventListener('click', function(){
-  if(!($('ghToken').value || '').trim()){
-    setPublish('还没填 GitHub token', true);
-    toast('先在「导入导出」填一次 token，之后就会自动发布');
-    return;
-  }
-  clearTimeout(autoPubTimer);
-  publish(false);
+  if(!getToken()){ toast('先登录'); return; }
+  clearTimeout(saveTimer);
+  apiSave(false);
 });
 
 $('btnImport').addEventListener('click', function(){ $('importFile').click(); });
@@ -430,19 +531,16 @@ $('importFile').addEventListener('change', function(){
   fr.onload = function(){
     var txt = String(fr.result || '');
     var start = txt.indexOf('{'), end = txt.lastIndexOf('}');
-    if(start < 0 || end < start){ toast('这个文件里没有找到配置对象'); return; }
+    if(start < 0 || end < start){ toast('这个文件里没有配置'); return; }
     try{
-      var obj = JSON.parse(txt.slice(start, end + 1));
-      state = merge(clone(ORIGINAL), obj);
+      state = merge(clone(ORIGINAL), JSON.parse(txt.slice(start, end + 1)));
       ensureState();
       hydrate();
       renderMusic();
       renderGames();
-      saveNow(true);
-      toast('已导入 / 已存到本机');
-    }catch(err){
-      toast('JSON 解析失败：' + (err && err.message || err), 4000);
-    }
+      touch();
+      toast('已导入');
+    }catch(err){ toast('JSON 解析失败：' + err.message, 4000); }
   };
   fr.readAsText(f);
   this.value = '';
@@ -450,278 +548,79 @@ $('importFile').addEventListener('change', function(){
 
 $('btnCopy').addEventListener('click', function(){
   var txt = JSON.stringify(state, null, 2);
-  function done(){ toast('JSON 已复制'); }
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(done, fallback);
-  } else fallback();
-  function fallback(){
-    $('jsonView').value = txt;
-    $('jsonView').select();
-    try{ doc.execCommand('copy'); done(); }catch(_){ toast('复制失败，手动选中吧'); }
-  }
+    navigator.clipboard.writeText(txt).then(function(){ toast('已复制'); }, function(){ toast('复制失败'); });
+  } else toast('复制失败');
 });
 
 $('btnReset').addEventListener('click', function(){
-  if(!confirm('恢复成 data.js 里的默认内容？当前的修改会丢掉。')) return;
+  if(!confirm('恢复成默认内容并保存到线上？')) return;
   state = clone(ORIGINAL);
   ensureState();
   hydrate();
   renderMusic();
   renderGames();
-  saveNow(true);
+  touch();
   toast('已恢复默认');
 });
 $('btnClear').addEventListener('click', function(){
-  if(!confirm('清空这台电脑上的保存？页面会回到 data.js 默认内容。')) return;
+  if(!confirm('清除这台设备的草稿？线上内容不受影响。')) return;
   try{ localStorage.removeItem(KEY); }catch(_){}
-  state = clone(ORIGINAL);
-  ensureState();
-  hydrate();
-  renderMusic();
-  renderGames();
-  setStateLabel('已清空本机保存', 'ok');
-  toast('本机保存已清空');
-});
-
-/* ================= 改密码 / 锁定 ================= */
-$('btnSetPass').addEventListener('click', function(){
-  var a = $('newPass').value, b = $('newPass2').value;
-  if(a.length < 4){ toast('密码至少 4 位'); $('newPass').focus(); return; }
-  if(a !== b){ toast('两次输入不一样'); $('newPass2').focus(); return; }
-  sha256(a).then(function(h){
-    try{ localStorage.setItem(PASS_STORE, h); }catch(_){}
-    $('passHashOut').textContent = h;
-    $('newPass').value = '';
-    $('newPass2').value = '';
-    toast('新密码已在本机生效 / 复制哈希替换 admin-pass.js 可永久');
-  }, function(){ toast('这个浏览器算不了哈希，换 Chrome / Edge'); });
-});
-$('btnResetPass').addEventListener('click', function(){
-  try{ localStorage.removeItem(PASS_STORE); }catch(_){}
-  $('passHashOut').textContent = '—';
-  toast('已恢复 admin-pass.js 里的密码');
-});
-$('btnLock').addEventListener('click', function(){
-  try{ sessionStorage.removeItem(SESSION_KEY); }catch(_){}
   location.reload();
 });
 
-/* ================= 一键发布到 GitHub ================= */
-var GH = {owner:'kkyw666', repo:'keke-house', branch:'main', path:'data.js', token:''};
-var TOKEN_KEY = 'keke-gh-token', CFG_KEY = 'keke-gh-cfg';
-
-function b64FromBytes(bytes){
-  var bin = '', chunk = 0x8000;
-  for(var i = 0; i < bytes.length; i += chunk){
-    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-  }
-  return btoa(bin);
-}
-function bytesFromB64(b64){
-  var bin = atob(String(b64).replace(/[\r\n\s]/g, ''));
-  var out = new Uint8Array(bin.length);
-  for(var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
-function b64FromString(s){ return b64FromBytes(new TextEncoder().encode(s)); }
-function stringFromB64(b64){ return new TextDecoder().decode(bytesFromB64(b64)); }
-function fnv(bytes){
-  var h = 0x811c9dc5;
-  for(var i = 0; i < bytes.length; i++){ h ^= bytes[i]; h = Math.imul(h, 0x01000193) >>> 0; }
-  return h.toString(16);
-}
-function setPublish(msg, isErr){
-  var el = $('publishState');
-  el.textContent = msg;
-  if(isErr) el.setAttribute('data-err', '1'); else el.removeAttribute('data-err');
-}
-function readGhCfg(){
-  GH.token = ($('ghToken').value || '').trim();
-  var full = ($('ghRepo').value || 'kkyw666/keke-house').trim().replace(/^https?:\/\/github\.com\//, '');
-  var parts = full.split('/');
-  GH.owner = parts[0] || 'kkyw666';
-  GH.repo = parts[1] || 'keke-house';
-  GH.branch = ($('ghBranch').value || 'main').trim();
-  GH.path = ($('ghPath').value || 'data.js').trim();
-}
-function loadGhCfg(){
+$('btnPull').addEventListener('click', async function(){
   try{
-    var t = localStorage.getItem(TOKEN_KEY);
-    if(t) $('ghToken').value = t;
-    var c = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
-    if(c){
-      if(c.repo) $('ghRepo').value = c.repo;
-      if(c.branch) $('ghBranch').value = c.branch;
-      if(c.path) $('ghPath').value = c.path;
-    }
-    var last = localStorage.getItem('keke-last-publish');
-    if(last) setPublish('上次发布：' + last);
-  }catch(_){}
-  readGhCfg();
-}
-function saveGhCfg(){
-  try{
-    if($('ghRemember').checked) localStorage.setItem(TOKEN_KEY, GH.token);
-    else localStorage.removeItem(TOKEN_KEY);
-    localStorage.setItem(CFG_KEY, JSON.stringify({repo:GH.owner + '/' + GH.repo, branch:GH.branch, path:GH.path}));
-  }catch(_){}
-}
-function ghHeaders(){
-  return {Authorization:'Bearer ' + GH.token, Accept:'application/vnd.github+json', 'Content-Type':'application/json'};
-}
-function contentUrl(p){
-  var path = p.split('/').map(encodeURIComponent).join('/');
-  return 'https://api.github.com/repos/' + GH.owner + '/' + GH.repo + '/contents/' + path;
-}
-async function ghErr(r){
-  var t = '';
-  try{ var j = await r.json(); t = j.message || ''; }catch(_){}
-  if(r.status === 401) return 'token 无效或过期';
-  if(r.status === 403) return 'token 没权限（Contents 需要 Read and write）' + (t ? ' · ' + t : '');
-  if(r.status === 404) return '仓库 / 分支 / 路径不对';
-  if(r.status === 409) return '文件被别处改过，先「拉取线上最新」再发';
-  if(r.status === 422) return '提交被拒（文件名或内容不合法）';
-  return 'GitHub 返回 ' + r.status + (t ? ' · ' + t : '');
-}
-async function ghGetFile(p){
-  var r = await fetch(contentUrl(p) + '?ref=' + encodeURIComponent(GH.branch) + '&t=' + Date.now(), {headers:ghHeaders(), cache:'no-store'});
-  if(r.status === 404) return null;
-  if(!r.ok) throw new Error(await ghErr(r));
-  return r.json();
-}
-async function ghPutFile(p, b64, message){
-  var cur = await ghGetFile(p);
-  var body = {message: message || ('Update ' + p), content: b64, branch: GH.branch};
-  if(cur && cur.sha) body.sha = cur.sha;
-  var r = await fetch(contentUrl(p), {method:'PUT', headers:ghHeaders(), body:JSON.stringify(body)});
-  if(!r.ok) throw new Error(await ghErr(r));
-  return r.json();
-}
-async function uploadDataUrl(dataUrl){
-  var m = /^data:image\/([a-z0-9.+-]+);base64,(.+)$/i.exec(dataUrl);
-  if(!m) return dataUrl;
-  var ext = m[1].toLowerCase() === 'jpeg' ? 'jpg' : m[1].toLowerCase();
-  var b64 = m[2];
-  var name = 'images/up-' + fnv(bytesFromB64(b64)) + '.' + ext;
-  var cur = await ghGetFile(name);
-  if(cur) return name;
-  await ghPutFile(name, b64, 'Upload image');
-  return name;
-}
-async function uploadAudio(file, i){
-  try{
-    readGhCfg();
-    if(!GH.token){ setPublish('上传需要先填 GitHub token', true); toast('先在「一键发布」里填 token'); return; }
-    if(file.size > 25 * 1024 * 1024){ toast('音频超过 25MB，先压小一点', 4000); return; }
-    saveGhCfg();
-    setPublish('正在上传音频…');
-    var ext = (file.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp3';
-    var name = 'music/' + Date.now() + '-track.' + ext;
-    var buf = new Uint8Array(await file.arrayBuffer());
-    await ghPutFile(name, b64FromBytes(buf), 'Upload audio');
-    state.music[i].url = name;
-    var field = doc.querySelector('[data-path="music.' + i + '.url"]');
-    if(field) field.value = name;
-    var au = doc.querySelector('audio[data-audio="music.' + i + '.url"]');
-    if(au) au.src = URL.createObjectURL(file);
-    touch();
-    setPublish('音频已上传：' + name + ' · 点「发布到线上」生效');
-    toast('音频已传到 music/，发布后手机就能放');
-  }catch(err){
-    setPublish('上传失败：' + err.message, true);
-    toast('上传失败：' + err.message, 4000);
-  }
-}
-var autoPubTimer = 0, publishing = false, pubAgain = false;
-function schedulePublish(){
-  var t = '';
-  try{ t = ($('ghToken').value || '').trim(); }catch(_){}
-  if(!t) return;
-  clearTimeout(autoPubTimer);
-  autoPubTimer = setTimeout(function(){ autoPublish(); }, 3500);
-}
-async function autoPublish(){
-  if(publishing){ pubAgain = true; return; }
-  publishing = true;
-  await publish(true);
-  publishing = false;
-  if(pubAgain){ pubAgain = false; schedulePublish(); }
-}
-
-async function publish(silent){
-  try{
-    readGhCfg();
-    if(!GH.token){ setPublish('先填 GitHub token', true); $('ghToken').focus(); return; }
-    saveGhCfg();
-    setPublish('正在整理内容…');
-    var pub = clone(state);
-    var uploaded = 0;
-    for(var i = 0; i < (pub.music || []).length; i++){
-      var m = pub.music[i];
-      if(m && m.cover && /^data:image\//.test(m.cover)){ m.cover = await uploadDataUrl(m.cover); uploaded++; }
-    }
-    for(var g = 0; g < (pub.games || []).length; g++){
-      var gm = pub.games[g];
-      if(gm && gm.cover && /^data:image\//.test(gm.cover)){ gm.cover = await uploadDataUrl(gm.cover); uploaded++; }
-    }
-    setPublish('正在提交 data.js…');
-    var text = 'window.SITE_DATA = ' + JSON.stringify(pub, null, 2) + ';\n';
-    await ghPutFile(GH.path, b64FromString(text), 'Update site content from admin');
-    var t = new Date().toLocaleString('zh-CN', {hour12:false});
-    try{ localStorage.setItem('keke-last-publish', t); }catch(_){}
-    setPublish('已发布 · ' + t + ' · 约 1 分钟生效' + (uploaded ? ' · 顺带传了 ' + uploaded + ' 张图' : ''));
-    setStateLabel('已发布到 GitHub · ' + t, 'ok');
-    if(!silent) toast('已发布到线上 / 1 分钟后手机刷新就是新内容');
-  }catch(err){
-    setPublish('发布失败：' + err.message, true);
-    if(!silent) toast('发布失败：' + err.message, 4500);
-  }
-}
-async function pullRemote(){
-  try{
-    readGhCfg();
-    if(!GH.token){ setPublish('先填 GitHub token', true); return; }
-    saveGhCfg();
-    setPublish('正在读取线上内容…');
-    var f = await ghGetFile(GH.path);
-    if(!f){ setPublish('线上还没有 ' + GH.path, true); return; }
-    var text = stringFromB64(f.content);
-    var s = text.indexOf('{'), e = text.lastIndexOf('}');
-    if(s < 0 || e < s) throw new Error('线上文件里没有配置对象');
-    var obj = JSON.parse(text.slice(s, e + 1));
-    state = merge(clone(ORIGINAL), obj);
+    setPublish('正在读取线上…');
+    var data = await apiPull();
+    if(!data){ toast('线上还没有内容'); setPublish('线上还没有内容'); return; }
+    state = merge(clone(ORIGINAL), data);
     ensureState();
     hydrate();
     renderMusic();
     renderGames();
-    saveNow(true);
-    setPublish('已拉取线上最新 · ' + new Date().toLocaleTimeString('zh-CN', {hour12:false}));
-    toast('已拉取线上最新内容');
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(_){}
+    $('jsonView').value = JSON.stringify(state, null, 2);
+    setPublish('已拉取线上最新 · ' + stamp());
+    toast('已拉取线上最新');
   }catch(err){
     setPublish('拉取失败：' + err.message, true);
     toast('拉取失败：' + err.message, 4000);
   }
-}
-$('btnPublish').addEventListener('click', function(){ publish(false); });
-$('btnPull').addEventListener('click', pullRemote);
-['ghToken','ghRepo','ghBranch','ghPath','ghRemember'].forEach(function(id){
-  var el = $(id);
-  if(!el) return;
-  el.addEventListener('change', function(){
-    readGhCfg();
-    saveGhCfg();
-    if(GH.token) setPublish('已连接 GitHub · 改完会自动发布');
-    else setPublish('还没填 GitHub token', true);
-  });
+});
+
+/* ================= 改密码 ================= */
+$('btnLock').addEventListener('click', function(){
+  clearToken();
+  location.reload();
+});
+
+$('btnSetPass').addEventListener('click', async function(){
+  var oldPw = $('oldPass').value;
+  var a = $('newPass').value, b = $('newPass2').value;
+  if(!oldPw){ toast('先填当前密码'); $('oldPass').focus(); return; }
+  if(a.length < 4){ toast('新密码至少 4 位'); $('newPass').focus(); return; }
+  if(a !== b){ toast('两次输入不一样'); $('newPass2').focus(); return; }
+  try{
+    await apiPassword(oldPw, a);
+    $('oldPass').value = ''; $('newPass').value = ''; $('newPass2').value = '';
+    toast('密码已改 / 所有设备生效');
+  }catch(err){
+    toast('改密码失败：' + err.message, 4000);
+  }
 });
 
 /* ================= 启动 ================= */
 hydrate();
 renderMusic();
 renderGames();
-loadGhCfg();
 $('jsonView').value = JSON.stringify(state, null, 2);
-if(saved) setStateLabel('已读入本机保存 · ' + stamp(), 'ok');
-else setStateLabel('当前是 data.js 的默认内容', 'ok');
 doc.title = (state.site.brand || '小屋') + ' / 后台';
+setPublish(getToken() ? '已登录小屋服务' : '还没登录');
+
+if(getToken()){
+  apiCheck().then(function(ok){
+    if(!ok){ clearToken(); setPublish('登录已过期，重新登录', true); }
+  });
+}
 })();
