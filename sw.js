@@ -1,7 +1,7 @@
 /* 可可叔叔的小屋 · 离线缓存
-   网络优先：在线永远拿最新文件；断网时用上次看过的缓存。
-   不预缓存大文件，第一次访问时按需写入。 */
-var CACHE = 'keke-house-v1';
+   在线时强制绕过 HTTP 缓存拿最新文件（cache: reload），
+   断网时用上次缓存。这样改了代码不用等 10 分钟缓存过期。 */
+var CACHE = 'keke-house-v3';
 
 self.addEventListener('install', function(){
   self.skipWaiting();
@@ -23,7 +23,7 @@ self.addEventListener('fetch', function(e){
   if(url.origin !== location.origin) return;
 
   e.respondWith(
-    fetch(req).then(function(res){
+    fetch(req, {cache: 'reload'}).then(function(res){
       if(res && res.ok){
         var copy = res.clone();
         caches.open(CACHE).then(function(c){ c.put(req, copy); }).catch(function(){});
