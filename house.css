@@ -21,6 +21,7 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html{overflow-x:hidden;scroll-behavior:smooth}
+html.booting{scroll-behavior:auto}
 body{
   margin:0;min-height:100vh;background:var(--bg);color:var(--ink);
   font-family:var(--font-text);-webkit-font-smoothing:antialiased;
@@ -541,3 +542,127 @@ body{
   .hole .mole{transition-duration:.01s}
   .player.playing .disc{animation:none}
 }
+
+/* ============ 小游戏（7 个） ============ */
+.pg-stage{margin-top:14px;min-height:180px;position:relative}
+.pg-canvas{
+  display:block;margin:0 auto;max-width:100%;max-height:52svh;width:auto;height:auto;
+  background:var(--bg);border:var(--edge) solid var(--ink);box-shadow:var(--sh);
+  touch-action:manipulation;cursor:pointer;
+}
+
+/* --- 颜色抢答 --- */
+.pg-cue{
+  font-family:var(--font-display);font-weight:900;line-height:1;
+  font-size:clamp(64px,16vw,112px);text-align:center;padding:14px 0 4px;
+  transition:transform .12s steps(2);
+}
+.pg-cue.glitch{animation:cueGlitch .26s steps(2,end)}
+@keyframes cueGlitch{0%{transform:translate(0)}25%{transform:translate(-6px,2px)}50%{transform:translate(6px,-2px)}100%{transform:translate(0)}}
+.pg-cue-sub{
+  margin:0 0 14px;text-align:center;
+  font-family:var(--font-mono);font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--mute);
+}
+.pg-swatch{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.6vw,12px)}
+.pg-swatch button{
+  position:relative;display:flex;flex-direction:column;padding:0;overflow:hidden;
+  aspect-ratio:1/1.15;background:var(--paper);border:var(--edge) solid var(--ink);
+  box-shadow:var(--sh);cursor:pointer;transition:transform .1s steps(2),box-shadow .1s steps(2);
+  touch-action:manipulation;
+}
+.pg-swatch button i{display:block;flex:1;background:var(--sc);border-bottom:var(--edge) solid var(--ink)}
+.pg-swatch button b{
+  font-family:var(--font-mono);font-size:12px;font-weight:800;letter-spacing:.06em;
+  padding:7px 0;color:var(--ink);background:var(--paper);
+}
+.pg-swatch button:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.pg-swatch button.ok{background:var(--green);animation:swatchOk .18s steps(2,end)}
+.pg-swatch button.bad{background:var(--red);animation:swatchBad .22s steps(2,end)}
+@keyframes swatchOk{0%{transform:scale(1)}50%{transform:scale(.92)}100%{transform:scale(1)}}
+@keyframes swatchBad{0%{transform:translate(0)}33%{transform:translate(-5px,0)}66%{transform:translate(5px,0)}100%{transform:translate(0)}}
+
+/* --- 记忆方阵 --- */
+.pg-mem{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.6vw,12px);max-width:360px;margin:0 auto}
+.pg-mem-cell{
+  aspect-ratio:1/1;padding:0;cursor:pointer;background:#f1efe4;
+  border:var(--edge) solid var(--ink);box-shadow:inset 0 0 0 6px rgba(255,255,255,.55);
+  transition:background .08s,transform .08s steps(2);
+  touch-action:manipulation;
+}
+.pg-mem-cell.lit{background:var(--mc);transform:translate(-2px,-2px);box-shadow:var(--sh),inset 0 0 0 6px rgba(255,255,255,.35)}
+
+/* --- 词块拼图 --- */
+.pg-word-goal{
+  text-align:center;font-family:var(--font-display);font-weight:900;
+  font-size:clamp(19px,4vw,25px);letter-spacing:.08em;padding:10px 6px;
+  border:var(--edge) dashed var(--ink);background:var(--paper);box-shadow:var(--sh);
+  transition:filter .3s,color .3s,opacity .3s;
+}
+.pg-word-goal.masked{filter:blur(8px);opacity:.55;user-select:none}
+.pg-tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.pg-tiles button{
+  width:clamp(46px,13vw,62px);aspect-ratio:1/1;padding:0;
+  font-family:var(--font-display);font-weight:900;font-size:clamp(21px,5vw,28px);
+  background:var(--paper);color:var(--ink);border:var(--edge) solid var(--ink);
+  box-shadow:var(--sh);cursor:pointer;transition:transform .1s steps(2),box-shadow .1s steps(2);
+  touch-action:manipulation;
+}
+.pg-tiles button:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.pg-tiles button.sel{background:var(--yellow);transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pg-word-tools{display:flex;justify-content:center;margin-top:14px}
+
+/* --- 听音配对 --- */
+.pg-sound-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.6vw,12px);max-width:420px;margin:0 auto}
+.pg-sound-card{
+  position:relative;aspect-ratio:1/1;padding:0;cursor:pointer;overflow:hidden;
+  background:var(--blue);border:var(--edge) solid var(--ink);box-shadow:var(--sh);
+  touch-action:manipulation;transition:transform .1s steps(2);
+}
+.pg-sound-card span{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font-family:var(--font-display);font-size:clamp(28px,7vw,40px);font-weight:900;
+}
+.pg-sound-back{color:var(--paper);text-shadow:3px 3px 0 var(--ink);transition:opacity .16s}
+.pg-sound-front{color:var(--ink);opacity:0;transition:opacity .16s}
+.pg-sound-card.open{background:var(--yellow)}
+.pg-sound-card.open .pg-sound-back{opacity:0}
+.pg-sound-card.open .pg-sound-front{opacity:1}
+.pg-sound-card.done{background:var(--green);cursor:default}
+.pg-sound-card.done span{color:var(--paper);text-shadow:3px 3px 0 var(--ink)}
+.pg-sound-card.done .pg-sound-back{opacity:1}
+.pg-sound-card.done .pg-sound-front{opacity:0}
+.pg-sound-card:hover{transform:translate(-2px,-2px)}
+
+/* --- 骰子对决 --- */
+.pg-dice{display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(8px,2vw,14px);align-items:stretch}
+.pg-side{
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:12px 10px;background:var(--paper);border:var(--edge) solid var(--ink);
+  box-shadow:var(--sh);transition:background .16s,transform .16s;
+}
+.pg-side.act{background:rgba(241,196,15,.24);transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.pg-side h4{margin:0;font-family:var(--font-display);font-size:clamp(14px,3vw,17px);font-weight:900;letter-spacing:.04em}
+.pg-die{width:clamp(58px,15vw,76px);aspect-ratio:1/1}
+.pg-die svg{width:100%;height:100%;display:block}
+.pg-die.rolling svg{animation:dieShake .3s steps(2,end) infinite}
+@keyframes dieShake{0%{transform:rotate(-7deg) translate(-2px,0)}50%{transform:rotate(7deg) translate(2px,0)}100%{transform:rotate(-4deg)}}
+.pg-side .btn.btn--small{padding:8px 16px;font-size:13px}
+.pg-side .btn[disabled]{opacity:.45;box-shadow:none;transform:translate(2px,2px);cursor:default}
+.pg-dice-sum{margin:0;font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--mute)}
+.pg-vs{
+  align-self:center;font-family:var(--font-display);font-weight:900;font-size:clamp(16px,3.4vw,22px);
+  color:var(--paper);background:var(--red);border:var(--edge) solid var(--ink);
+  box-shadow:var(--sh);padding:6px 8px;transform:rotate(-4deg);
+}
+
+@media (max-width:520px){
+  .pg-stage{min-height:150px}
+  .pg-cue{padding:8px 0 2px}
+  .pg-swatch button b{font-size:11px;padding:5px 0}
+  .pg-tiles{gap:6px}
+  .pg-dice{gap:6px}
+  .pg-side{padding:9px 6px;gap:8px}
+  .pg-vs{padding:4px 6px}
+  .pg-canvas{max-height:46svh}
+}
+

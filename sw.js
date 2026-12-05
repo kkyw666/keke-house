@@ -1,7 +1,7 @@
 /* 可可叔叔的小屋 · 离线缓存
    在线时强制绕过 HTTP 缓存拿最新文件（cache: reload），
    断网时用上次缓存。这样改了代码不用等 10 分钟缓存过期。 */
-var CACHE = 'keke-house-v3';
+var CACHE = 'keke-house-v4';
 
 self.addEventListener('install', function(){
   self.skipWaiting();

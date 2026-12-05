@@ -32,7 +32,7 @@ window.SITE_DATA = {
       "items": [
         {
           "title": "01 / 随便逛逛",
-          "text": "卡片点开就是游戏或链接。写着「在画」的，目前只有设定稿。"
+          "text": "卡片点开就是游戏，八格都能玩；想再加一格，跟可可叔叔说一声。"
         },
         {
           "title": "02 / 顺便摸鱼",
@@ -78,7 +78,8 @@ window.SITE_DATA = {
       "cover": "",
       "link": "",
       "mode": "单机",
-      "live": false
+      "live": true,
+      "builtin": "color"
     },
     {
       "id": "memory",
@@ -92,7 +93,8 @@ window.SITE_DATA = {
       "cover": "",
       "link": "",
       "mode": "单机",
-      "live": false
+      "live": true,
+      "builtin": "memory"
     },
     {
       "id": "stack",
@@ -106,27 +108,29 @@ window.SITE_DATA = {
       "cover": "",
       "link": "",
       "mode": "单机",
-      "live": false
+      "live": true,
+      "builtin": "stack"
     },
     {
       "id": "word",
       "title": "词块拼图",
       "sub": "WORD TILES",
-      "desc": "把打散的字块拖回原位，拼出一句台词。",
+      "desc": "点两个字块换位置，把打散的字排回原来那一句。",
       "kind": "益智",
-      "meta": "益智 · 3 分钟 · 单人",
+      "meta": "益智 · 2 分钟 · 单人",
       "color": "#4ea8de",
       "art": "word",
       "cover": "",
       "link": "",
       "mode": "单机",
-      "live": false
+      "live": true,
+      "builtin": "word"
     },
     {
       "id": "pixel",
       "title": "像素跑",
       "sub": "PIXEL RUN",
-      "desc": "三个键，一条直线，撞墙就回起点。",
+      "desc": "上下换道，躲红块，捡黄币。越跑越快。",
       "kind": "街机",
       "meta": "街机 · 无尽 · 单人",
       "color": "#e63946",
@@ -134,7 +138,8 @@ window.SITE_DATA = {
       "cover": "",
       "link": "",
       "mode": "单机",
-      "live": false
+      "live": true,
+      "builtin": "pixel"
     },
     {
       "id": "sound",
@@ -148,7 +153,8 @@ window.SITE_DATA = {
       "cover": "",
       "link": "",
       "mode": "单机",
-      "live": false
+      "live": true,
+      "builtin": "sound"
     },
     {
       "id": "dice",
@@ -162,7 +168,8 @@ window.SITE_DATA = {
       "cover": "",
       "link": "",
       "mode": "单机",
-      "live": false
+      "live": true,
+      "builtin": "dice"
     }
   ]
 };

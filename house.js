@@ -793,6 +793,11 @@ function launchGame(g, card){
     return;
   }
   if(g.builtin === 'whack' || g.id === 'whack'){ openWhack(); return; }
+  var key = g.builtin || g.id;
+  if(window.HOUSE_GAMES && window.HOUSE_GAMES.has(key)){
+    window.HOUSE_GAMES.open(key, {beep: beep, setStatus: setStatus});
+    return;
+  }
   if(g.link){
     window.open(g.link, '_blank', 'noopener');
     setStatus('正在打开「' + (g.title || '') + '」');
@@ -1004,7 +1009,8 @@ window.addEventListener('keydown', function(e){
   if(e.key === 'Escape' && GAME.open){ closeWhack(); return; }
   var t = e.target;
   if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-  if((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !e.altKey && !GAME.open) shuffle();
+  if((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !e.altKey && !GAME.open &&
+     !(window.HOUSE_GAMES && window.HOUSE_GAMES.isOpen())) shuffle();
 });
 
 function shuffle(){
@@ -1103,8 +1109,41 @@ loadRemote().then(function(applied){
   renderAll();
   loadTracks();
   resize();
+  if(!userMoved) settleScroll();
   setStatus('已从线上读取最新内容');
 });
+
+/* ---------- 进场定位：不要让首屏先滑下去再弹回标题 ---------- */
+var booting = true, userMoved = false;
+try{ if('scrollRestoration' in history) history.scrollRestoration = 'manual'; }catch(_){}
+doc.documentElement.classList.add('booting');
+
+function jumpTo(y){ window.scrollTo(0, Math.max(0, Math.round(y))); }
+function settleScroll(){
+  var hash = location.hash || '';
+  if(hash === '#play'){ setTimeout(openWhack, 80); jumpTo(0); return; }
+  if(hash.length > 1){
+    var el = doc.getElementById(hash.slice(1));
+    if(el){
+      if(hash === '#vault'){
+        jumpTo(el.getBoundingClientRect().top + window.scrollY + el.offsetHeight / 2 - window.innerHeight / 2);
+      }else{
+        jumpTo(el.getBoundingClientRect().top + window.scrollY - 98);
+      }
+      return;
+    }
+  }
+  jumpTo(0);
+}
+['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function(t){
+  window.addEventListener(t, function(){ userMoved = true; }, {passive: true, once: true});
+});
+settleScroll();
+window.addEventListener('load', function(){
+  if(!userMoved) settleScroll();
+  setTimeout(function(){ booting = false; doc.documentElement.classList.remove('booting'); }, 140);
+});
+setTimeout(function(){ booting = false; doc.documentElement.classList.remove('booting'); }, 1200);
 
 /* 点导航「云盘」：把云盘卡滚到屏幕正中 */
 $all('a[href="#vault"]').forEach(function(a){
@@ -1117,9 +1156,6 @@ $all('a[href="#vault"]').forEach(function(a){
   });
 });
 
-if(location.hash === '#play') setTimeout(openWhack, 80);
-if(location.hash === '#vault') setTimeout(function(){ $('vault').scrollIntoView({block:'center'}); }, 60);
-
 /* 后台改了内容，另一个标签页里立刻刷新 */
 window.addEventListener('storage', function(e){
   if(e.key === STORE_KEY) location.reload();
@@ -1127,6 +1163,6 @@ window.addEventListener('storage', function(e){
 
 /* 只有 https（GitHub Pages）才注册离线缓存，本地 file:// 不管 */
 if('serviceWorker' in navigator && location.protocol === 'https:'){
-  navigator.serviceWorker.register('sw.js?v=3').catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=4').catch(function(){});
 }
 })();
