@@ -1070,4 +1070,9 @@ if(location.hash === '#vault') setTimeout(function(){ $('vault').scrollIntoView(
 window.addEventListener('storage', function(e){
   if(e.key === STORE_KEY) location.reload();
 });
+
+/* 只有 https（GitHub Pages）才注册离线缓存，本地 file:// 不管 */
+if('serviceWorker' in navigator && location.protocol === 'https:'){
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
 })();
