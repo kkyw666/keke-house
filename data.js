@@ -1,54 +1,168 @@
-/* =========================================================
-   可可叔叔的小屋 · 站点内容
-   这个文件是"默认内容"。后台（admin.html）里改完点「导出 data.js」，
-   覆盖这个文件，所有人打开都是新内容。
-   同样的改动也会先存在本机浏览器里，刷新首页立刻能看到。
-   ========================================================= */
 window.SITE_DATA = {
-  site: {
-    brand: '可可叔叔的小屋',
-    brandEn: "KEKE'S HOUSE",
-    eyebrow: "KEKE'S HOUSE / 可可叔叔的小屋 / 常来坐坐",
-    digits: '可可小屋',
-    lead: '放点歌，放点游戏，也放一点日常。',
-    sub: '没有登录，没有加载条。门开着，进来随便翻。',
-    primary: { label: '逛逛小屋', href: '#library' },
-    secondary: { label: '打开云盘', href: 'https://keke-drive.kekecloud4ad9.workers.dev/' },
-    vault: {
-      eyebrow: "KEKE'S CLOUD / 可可叔叔的云盘",
-      title: '可可叔叔的云盘',
-      sub: '游戏包、图包和素材，都在里面。',
-      button: '打开云盘',
-      href: 'https://keke-drive.kekecloud4ad9.workers.dev/'
+  "site": {
+    "brand": "可可叔叔的小屋",
+    "brandEn": "KEKE'S HOUSE",
+    "eyebrow": "KEKE'S HOUSE / 可可叔叔的小屋 / 常来坐坐",
+    "digits": "可可小屋",
+    "lead": "放点歌，放点游戏，也放一点日常。",
+    "sub": "没有登录，没有加载条。门开着，进来随便翻。",
+    "primary": {
+      "label": "逛逛小屋",
+      "href": "#library"
     },
-    library: {
-      eyebrow: 'GAME LIBRARY / SELECT',
-      title: '游戏库',
-      sub: '一格一个，点开就能玩。'
+    "secondary": {
+      "label": "打开云盘",
+      "href": "https://keke-drive.kekecloud4ad9.workers.dev/"
     },
-    notes: {
-      eyebrow: 'NOTES / 两条就够',
-      title: '怎么玩',
-      items: [
-        { title: '01 / 随便逛逛', text: '卡片点开就是游戏或链接。写着「在画」的，目前只有设定稿。' },
-        { title: '02 / 顺便摸鱼', text: '字块、贴纸、爆炸框都能拖能拨；歌单就在首屏，想换就换。' }
+    "vault": {
+      "eyebrow": "KEKE'S CLOUD / 可可叔叔的云盘",
+      "title": "可可叔叔的云盘",
+      "sub": "游戏包、图包和素材，都在里面。",
+      "button": "打开云盘",
+      "href": "https://keke-drive.kekecloud4ad9.workers.dev/"
+    },
+    "library": {
+      "eyebrow": "GAME LIBRARY / SELECT",
+      "title": "游戏库",
+      "sub": "一格一个，点开就能玩。"
+    },
+    "notes": {
+      "eyebrow": "NOTES / 两条就够",
+      "title": "怎么玩",
+      "items": [
+        {
+          "title": "01 / 随便逛逛",
+          "text": "卡片点开就是游戏或链接。写着「在画」的，目前只有设定稿。"
+        },
+        {
+          "title": "02 / 顺便摸鱼",
+          "text": "字块、贴纸、爆炸框都能拖能拨；歌单就在首屏，想换就换。"
+        }
       ]
     },
-    footNote: '按 R 重新随机配色 / 按 Esc 退出游戏 / 主页所有形状都是真的'
+    "footNote": "按 R 重新随机配色 / 按 Esc 退出游戏 / 主页所有形状都是真的"
   },
-
-  music: [
-    { title: '星光下的梦想', artist: '小屋歌单 · 01', url: 'music/starlight.mp3', cover: '' }
+  "music": [
+    {
+      "title": "星光下的梦想",
+      "artist": "小屋歌单 · 01",
+      "url": "music/starlight.mp3",
+      "cover": ""
+    }
   ],
-
-  games: [
-    { id: 'whack', title: '形状打地鼠', sub: 'SHAPE WHACK', desc: '三十秒，把冒头的形状全敲掉。黑叉别碰，碰了掉时间。', kind: '反应', meta: '反应 · 30 秒 · 单人', color: '#e63946', art: 'whack', cover: '', link: '', mode: '单机', live: true, builtin: 'whack' },
-    { id: 'color', title: '颜色抢答', sub: 'COLOR SNAP', desc: '看字还是看颜色？手指得比脑子快一点。', kind: '反应', meta: '反应 · 30 秒 · 单人', color: '#4ea8de', art: 'color', cover: '', link: '', mode: '单机', live: false },
-    { id: 'memory', title: '记忆方阵', sub: 'MEMORY GRID', desc: '记住亮起的格子顺序，越往后越长。', kind: '益智', meta: '记忆 · 60 秒 · 单人', color: '#2ecc71', art: 'memory', cover: '', link: '', mode: '单机', live: false },
-    { id: 'stack', title: '叠塔', sub: 'STACK TOWER', desc: '一松手就歪，歪一点就塌。手稳的人才有高分。', kind: '技巧', meta: '技巧 · 无限 · 单人', color: '#f1c40f', art: 'stack', cover: '', link: '', mode: '单机', live: false },
-    { id: 'word', title: '词块拼图', sub: 'WORD TILES', desc: '把打散的字块拖回原位，拼出一句台词。', kind: '益智', meta: '益智 · 3 分钟 · 单人', color: '#4ea8de', art: 'word', cover: '', link: '', mode: '单机', live: false },
-    { id: 'pixel', title: '像素跑', sub: 'PIXEL RUN', desc: '三个键，一条直线，撞墙就回起点。', kind: '街机', meta: '街机 · 无尽 · 单人', color: '#e63946', art: 'pixel', cover: '', link: '', mode: '单机', live: false },
-    { id: 'sound', title: '听音配对', sub: 'SOUND PAIR', desc: '只靠耳朵，把同样的声音配成一对。', kind: '益智', meta: '听觉 · 60 秒 · 单人', color: '#2ecc71', art: 'sound', cover: '', link: '', mode: '单机', live: false },
-    { id: 'dice', title: '骰子对决', sub: 'DICE DUEL', desc: '两个人轮流掷，比大小，也比起伏。', kind: '街机', meta: '桌游 · 2 人 · 同屏', color: '#f1c40f', art: 'dice', cover: '', link: '', mode: '单机', live: false }
+  "games": [
+    {
+      "id": "whack",
+      "title": "形状打地鼠",
+      "sub": "SHAPE WHACK",
+      "desc": "三十秒，把冒头的形状全敲掉。黑叉别碰，碰了掉时间。",
+      "kind": "反应",
+      "meta": "反应 · 30 秒 · 单人",
+      "color": "#e63946",
+      "art": "whack",
+      "cover": "",
+      "link": "",
+      "mode": "单机",
+      "live": true,
+      "builtin": "whack"
+    },
+    {
+      "id": "color",
+      "title": "颜色抢答",
+      "sub": "COLOR SNAP",
+      "desc": "看字还是看颜色？手指得比脑子快一点。",
+      "kind": "反应",
+      "meta": "反应 · 30 秒 · 单人",
+      "color": "#4ea8de",
+      "art": "color",
+      "cover": "",
+      "link": "",
+      "mode": "单机",
+      "live": false
+    },
+    {
+      "id": "memory",
+      "title": "记忆方阵",
+      "sub": "MEMORY GRID",
+      "desc": "记住亮起的格子顺序，越往后越长。",
+      "kind": "益智",
+      "meta": "记忆 · 60 秒 · 单人",
+      "color": "#2ecc71",
+      "art": "memory",
+      "cover": "",
+      "link": "",
+      "mode": "单机",
+      "live": false
+    },
+    {
+      "id": "stack",
+      "title": "叠塔",
+      "sub": "STACK TOWER",
+      "desc": "一松手就歪，歪一点就塌。手稳的人才有高分。",
+      "kind": "技巧",
+      "meta": "技巧 · 无限 · 单人",
+      "color": "#f1c40f",
+      "art": "stack",
+      "cover": "",
+      "link": "",
+      "mode": "单机",
+      "live": false
+    },
+    {
+      "id": "word",
+      "title": "词块拼图",
+      "sub": "WORD TILES",
+      "desc": "把打散的字块拖回原位，拼出一句台词。",
+      "kind": "益智",
+      "meta": "益智 · 3 分钟 · 单人",
+      "color": "#4ea8de",
+      "art": "word",
+      "cover": "",
+      "link": "",
+      "mode": "单机",
+      "live": false
+    },
+    {
+      "id": "pixel",
+      "title": "像素跑",
+      "sub": "PIXEL RUN",
+      "desc": "三个键，一条直线，撞墙就回起点。",
+      "kind": "街机",
+      "meta": "街机 · 无尽 · 单人",
+      "color": "#e63946",
+      "art": "pixel",
+      "cover": "",
+      "link": "",
+      "mode": "单机",
+      "live": false
+    },
+    {
+      "id": "sound",
+      "title": "听音配对",
+      "sub": "SOUND PAIR",
+      "desc": "只靠耳朵，把同样的声音配成一对。",
+      "kind": "益智",
+      "meta": "听觉 · 60 秒 · 单人",
+      "color": "#2ecc71",
+      "art": "sound",
+      "cover": "",
+      "link": "",
+      "mode": "单机",
+      "live": false
+    },
+    {
+      "id": "dice",
+      "title": "骰子对决",
+      "sub": "DICE DUEL",
+      "desc": "两个人轮流掷，比大小，也比起伏。",
+      "kind": "街机",
+      "meta": "桌游 · 2 人 · 同屏",
+      "color": "#f1c40f",
+      "art": "dice",
+      "cover": "",
+      "link": "",
+      "mode": "单机",
+      "live": false
+    }
   ]
 };
