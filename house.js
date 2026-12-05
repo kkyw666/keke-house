@@ -1113,14 +1113,19 @@ loadRemote().then(function(applied){
   setStatus('已从线上读取最新内容');
 });
 
-/* ---------- 进场定位：不要让首屏先滑下去再弹回标题 ---------- */
+/* ---------- 进场定位：默认永远是标题那一屏 ---------- */
 var booting = true, userMoved = false;
+var bootHash = location.hash || '';
 try{ if('scrollRestoration' in history) history.scrollRestoration = 'manual'; }catch(_){}
 doc.documentElement.classList.add('booting');
 
 function jumpTo(y){ window.scrollTo(0, Math.max(0, Math.round(y))); }
+function cleanHash(){
+  if(!location.hash) return;
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(_){}
+}
 function settleScroll(){
-  var hash = location.hash || '';
+  var hash = bootHash;
   if(hash === '#play'){ setTimeout(openWhack, 80); jumpTo(0); return; }
   if(hash.length > 1){
     var el = doc.getElementById(hash.slice(1));
@@ -1139,20 +1144,37 @@ function settleScroll(){
   window.addEventListener(t, function(){ userMoved = true; }, {passive: true, once: true});
 });
 settleScroll();
+cleanHash();
 window.addEventListener('load', function(){
   if(!userMoved) settleScroll();
+  cleanHash();
   setTimeout(function(){ booting = false; doc.documentElement.classList.remove('booting'); }, 140);
 });
 setTimeout(function(){ booting = false; doc.documentElement.classList.remove('booting'); }, 1200);
 
-/* 点导航「云盘」：把云盘卡滚到屏幕正中 */
-$all('a[href="#vault"]').forEach(function(a){
+/* 站内锚点：平滑滚动，但不把 #xxx 留在地址栏，下次进来还是标题 */
+function scrollToEl(el, center){
+  if(!el) return;
+  var top = center
+    ? el.getBoundingClientRect().top + window.scrollY + el.offsetHeight / 2 - window.innerHeight / 2
+    : el.getBoundingClientRect().top + window.scrollY - 98;
+  window.scrollTo({top: Math.max(0, top), behavior: 'smooth'});
+}
+$all('a[href^="#"]').forEach(function(a){
+  var href = a.getAttribute('href') || '';
+  if(href.length < 2) return;
   a.addEventListener('click', function(e){
-    var el = $('vault');
+    if(href === '#top'){
+      e.preventDefault();
+      window.scrollTo({top: 0, behavior: 'smooth'});
+      cleanHash();
+      return;
+    }
+    var el = doc.getElementById(href.slice(1));
     if(!el) return;
     e.preventDefault();
-    var top = el.getBoundingClientRect().top + window.scrollY + el.offsetHeight / 2 - window.innerHeight / 2;
-    window.scrollTo({top: Math.max(0, top), behavior: 'smooth'});
+    scrollToEl(el, href === '#vault');
+    cleanHash();
   });
 });
 
