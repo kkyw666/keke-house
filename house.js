@@ -154,7 +154,7 @@ function renderText(){
 /* ================= 播放器 ================= */
 var tracks = [];
 var audio = new Audio();
-audio.preload = 'metadata';
+audio.preload = 'none';
 audio.volume = 0.85;
 var ti = 0, playing = false;
 var playerEl = $('player');
@@ -308,13 +308,10 @@ audio.addEventListener('error', function(){
 function loadTracks(){
   tracks = (DATA.music || []).filter(function(t){ return t && (t.title || t.url); });
   ti = 0;
+  playing = false;
+  try{ audio.pause(); audio.removeAttribute('src'); audio.load(); }catch(_){}
   paintPlayer();
   paintProgress();
-  if(tracks.length && tracks[0].url){
-    audio.src = tracks[0].url;
-    audio.load();
-    setTimeout(startAutoplay, 80);
-  }
 }
 paintPlayer();
 
