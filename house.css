@@ -229,6 +229,7 @@ body{
 
 /* ============ 云盘卡 ============ */
 .vault{position:relative;z-index:4;max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,30px)}
+#library,#how{scroll-margin-top:98px}
 .vault-card{
   position:relative;overflow:hidden;
   display:grid;grid-template-columns:1.5fr .9fr;gap:20px;align-items:center;

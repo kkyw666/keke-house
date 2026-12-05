@@ -1109,6 +1109,17 @@ loadRemote().then(function(applied){
   setStatus('已从线上读取最新内容');
 });
 
+/* 点导航「云盘」：把云盘卡滚到屏幕正中 */
+$all('a[href="#vault"]').forEach(function(a){
+  a.addEventListener('click', function(e){
+    var el = $('vault');
+    if(!el) return;
+    e.preventDefault();
+    var top = el.getBoundingClientRect().top + window.scrollY + el.offsetHeight / 2 - window.innerHeight / 2;
+    window.scrollTo({top: Math.max(0, top), behavior: 'smooth'});
+  });
+});
+
 if(location.hash === '#play') setTimeout(openWhack, 80);
 if(location.hash === '#vault') setTimeout(function(){ $('vault').scrollIntoView({block:'center'}); }, 60);
 
