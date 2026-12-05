@@ -2,6 +2,8 @@
 
 线上地址：**https://kkyw666.github.io/keke-house/**（GitHub Pages，手机直接打开，可加到主屏幕）
 
+手机扫码：https://kkyw666.github.io/keke-house/qr.png
+
 更新方式：改文件 → 后台「导出 data.js」覆盖根目录 → `git push`，1 分钟后线上生效。
 手机上打开过一次后，断网也能从缓存进（Service Worker，网络优先）。
 赛璐璐动画风的个人主页：一首歌、几格游戏、一个云盘入口。
