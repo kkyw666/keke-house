@@ -11,7 +11,12 @@ self.addEventListener('activate', function(e){
   e.waitUntil(
     caches.keys().then(function(keys){
       return Promise.all(keys.filter(function(k){ return k !== CACHE; }).map(function(k){ return caches.delete(k); }));
-    }).then(function(){ return self.clients.claim(); })
+    }).then(function(){ return self.clients.claim(); }).then(function(){
+      // 新版本接管时，把还开着的页面刷一次，避免旧 JS 继续跑
+      return self.clients.matchAll({type: 'window'}).then(function(list){
+        list.forEach(function(c){ try{ c.navigate(c.url); }catch(_){} });
+      });
+    })
   );
 });
 
