@@ -46,7 +46,7 @@ window.SITE_DATA = {
     {
       "title": "星光下的梦想",
       "artist": "小屋歌单 · 01",
-      "url": "music/starlight.mp3",
+      "url": "https://kkyw666.github.io/keke-house/music/starlight.mp3",
       "cover": ""
     }
   ],
@@ -180,7 +180,7 @@ window.SITE_DATA = {
       "meta": "街机 · 联机 · 3D",
       "color": "#4ea8de",
       "art": "pixel",
-      "cover": "covers/bfcm-skate.jpg",
+      "cover": "https://kkyw666.github.io/keke-house/covers/bfcm-skate.jpg",
       "link": "https://kkyw666.github.io/bfcm-skate-link/",
       "mode": "联机",
       "live": true
@@ -194,7 +194,7 @@ window.SITE_DATA = {
       "meta": "街机 · 联机 · 房间",
       "color": "#e63946",
       "art": "dice",
-      "cover": "covers/lucky-draw.jpg",
+      "cover": "https://kkyw666.github.io/keke-house/covers/lucky-draw.jpg",
       "link": "https://kkyw666.github.io/lucky-draw-link/",
       "mode": "联机",
       "live": true
