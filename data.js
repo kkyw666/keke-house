@@ -32,7 +32,7 @@ window.SITE_DATA = {
       "items": [
         {
           "title": "01 / 随便逛逛",
-          "text": "卡片点开就是游戏，八格都能玩；想再加一格，跟可可叔叔说一声。"
+          "text": "八格单机点开就在站里玩，另外两格联机，点开跳出去开房间。"
         },
         {
           "title": "02 / 顺便摸鱼",
@@ -170,6 +170,34 @@ window.SITE_DATA = {
       "mode": "单机",
       "live": true,
       "builtin": "dice"
+    },
+    {
+      "id": "bfcm-skate",
+      "title": "滑板乐园",
+      "sub": "BFCM SKATE",
+      "desc": "海边滑板场，方向键滑，空格起跳，落水就重来。",
+      "kind": "街机",
+      "meta": "街机 · 联机 · 3D",
+      "color": "#4ea8de",
+      "art": "pixel",
+      "cover": "covers/bfcm-skate.jpg",
+      "link": "https://kkyw666.github.io/bfcm-skate-link/",
+      "mode": "联机",
+      "live": true
+    },
+    {
+      "id": "lucky-draw",
+      "title": "幸运抽奖机",
+      "sub": "LUCKY DRAW",
+      "desc": "透明摇奖机，一注一开，看号码滚出来。",
+      "kind": "街机",
+      "meta": "街机 · 联机 · 房间",
+      "color": "#e63946",
+      "art": "dice",
+      "cover": "covers/lucky-draw.jpg",
+      "link": "https://kkyw666.github.io/lucky-draw-link/",
+      "mode": "联机",
+      "live": true
     }
   ]
 };

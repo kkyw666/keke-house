@@ -64,6 +64,8 @@ Cloudflare Worker  keke-house-api  ──  KV（内容 JSON + 上传文件）
 最高分存在浏览器 localStorage（`keke-best-<id>`），换设备不继承。
 后台「游戏」页签里 `可玩 / 在画` 控制卡片能不能开局，`builtin` 字段决定开哪个内置游戏。
 
+联机两格是外链（`live: true` + `link` + `mode: "联机"`）：滑板乐园 `bfcm-skate-link`、幸运抽奖机 `lucky-draw-link`，封面在 `covers/`。
+
 ## 本地开发 / 部署
 
 ```bash
