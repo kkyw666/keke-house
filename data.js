@@ -133,6 +133,20 @@ window.SITE_DATA = {
       "builtin": "word"
     },
     {
+      "id": "lucky-draw",
+      "title": "幸运抽奖机",
+      "sub": "LUCKY DRAW",
+      "desc": "透明摇奖机，一注一开，看号码滚出来。",
+      "kind": "街机",
+      "meta": "街机 · 联机 · 房间",
+      "color": "#e63946",
+      "art": "dice",
+      "cover": "https://kkyw666.github.io/keke-house/covers/lucky-draw.jpg",
+      "link": "https://kkyw666.github.io/lucky-draw-link/",
+      "mode": "联机",
+      "live": true
+    },
+    {
       "id": "pixel",
       "title": "像素跑",
       "sub": "PIXEL RUN",
@@ -161,20 +175,6 @@ window.SITE_DATA = {
       "mode": "单机",
       "live": true,
       "builtin": "sound"
-    },
-    {
-      "id": "lucky-draw",
-      "title": "幸运抽奖机",
-      "sub": "LUCKY DRAW",
-      "desc": "透明摇奖机，一注一开，看号码滚出来。",
-      "kind": "街机",
-      "meta": "街机 · 联机 · 房间",
-      "color": "#e63946",
-      "art": "dice",
-      "cover": "https://kkyw666.github.io/keke-house/covers/lucky-draw.jpg",
-      "link": "https://kkyw666.github.io/lucky-draw-link/",
-      "mode": "联机",
-      "live": true
     },
     {
       "id": "bfcm-skate",
