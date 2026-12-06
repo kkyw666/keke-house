@@ -45,9 +45,10 @@ var DEFAULTS = {
   music: [],
   games: []
 };
-var SAVED = null;
-try{ SAVED = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); }catch(_){}
-var DATA = merge(merge(DEFAULTS, window.SITE_DATA || {}), SAVED || {});
+/* 老版本后台会把内容存进 localStorage，那份旧存档会盖掉 data.js / 线上内容，
+   现在后台只走服务，这里清掉它，保证首页永远以 data.js 或线上数据为准 */
+try{ localStorage.removeItem(STORE_KEY); }catch(_){}
+var DATA = merge(DEFAULTS, window.SITE_DATA || {});
 var site = DATA.site;
 
 var statusEl = $('status'), statusEl2 = $('status2'), toastEl = $('toast'), toastTimer = 0;
@@ -1185,6 +1186,6 @@ window.addEventListener('storage', function(e){
 
 /* 只有 https（GitHub Pages）才注册离线缓存，本地 file:// 不管 */
 if('serviceWorker' in navigator && location.protocol === 'https:'){
-  navigator.serviceWorker.register('sw.js?v=5').catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=6').catch(function(){});
 }
 })();
