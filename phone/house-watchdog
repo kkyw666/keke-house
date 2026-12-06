@@ -1,0 +1,31 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# 小屋看门狗：本地服务或隧道掉线就重启（60 秒一轮）
+PREFIX=${PREFIX:-/data/data/com.termux/files/usr}
+PATH=$PREFIX/bin:$PATH
+export PATH
+export PREFIX
+
+ROOT=$HOME/keke-house
+PORT=8090
+CFLOG=$HOME/keke-house-cf.log
+
+echo $$ > "$HOME/.house-watchdog.pid"
+
+while true; do
+  sleep 60
+  if ! curl -sS --max-time 4 "http://127.0.0.1:$PORT/" >/dev/null 2>&1; then
+    echo "[$(date '+%H:%M')] 本地服务挂了，重启" >> "$HOME/keke-house-watchdog.log"
+    sh "$ROOT/phone/house-start" >> "$HOME/keke-house-watchdog.log" 2>&1
+    continue
+  fi
+  U=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$CFLOG" 2>/dev/null | grep -vE '^https://api\.' | tail -1)
+  if [ -z "$U" ]; then
+    echo "[$(date '+%H:%M')] 没有隧道地址，重启" >> "$HOME/keke-house-watchdog.log"
+    sh "$ROOT/phone/house-start" >> "$HOME/keke-house-watchdog.log" 2>&1
+    continue
+  fi
+  if ! curl -sS --max-time 8 "$U/" >/dev/null 2>&1; then
+    echo "[$(date '+%H:%M')] 隧道不通，重启" >> "$HOME/keke-house-watchdog.log"
+    sh "$ROOT/phone/house-start" >> "$HOME/keke-house-watchdog.log" 2>&1
+  fi
+done
