@@ -163,20 +163,6 @@ window.SITE_DATA = {
       "builtin": "sound"
     },
     {
-      "id": "bfcm-skate",
-      "title": "滑板乐园",
-      "sub": "BFCM SKATE",
-      "desc": "海边滑板场，方向键滑，空格起跳，落水就重来。",
-      "kind": "街机",
-      "meta": "街机 · 联机 · 3D",
-      "color": "#4ea8de",
-      "art": "pixel",
-      "cover": "https://kkyw666.github.io/keke-house/covers/bfcm-skate.jpg",
-      "link": "https://kkyw666.github.io/bfcm-skate-link/",
-      "mode": "联机",
-      "live": true
-    },
-    {
       "id": "lucky-draw",
       "title": "幸运抽奖机",
       "sub": "LUCKY DRAW",
@@ -187,6 +173,20 @@ window.SITE_DATA = {
       "art": "dice",
       "cover": "https://kkyw666.github.io/keke-house/covers/lucky-draw.jpg",
       "link": "https://kkyw666.github.io/lucky-draw-link/",
+      "mode": "联机",
+      "live": true
+    },
+    {
+      "id": "bfcm-skate",
+      "title": "滑板乐园",
+      "sub": "BFCM SKATE",
+      "desc": "海边滑板场，方向键滑，空格起跳，落水就重来。",
+      "kind": "街机",
+      "meta": "街机 · 联机 · 3D",
+      "color": "#4ea8de",
+      "art": "pixel",
+      "cover": "https://kkyw666.github.io/keke-house/covers/bfcm-skate.jpg",
+      "link": "https://kkyw666.github.io/bfcm-skate-link/",
       "mode": "联机",
       "live": true
     },
