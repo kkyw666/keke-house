@@ -582,6 +582,8 @@ function buildBurst(){
   var rx = Math.max(r.width * 0.7, 140), ry = Math.max(r.height * 0.82, 86);
   var w = rx * 2, h = ry * 2, n = 16, pts = [], pts2 = [];
   svg.setAttribute('viewBox', '0 0 ' + w.toFixed(0) + ' ' + h.toFixed(0));
+  /* 让标题这一块至少占满爆炸框的高度，手机上的副标题就不会被盖住 */
+  midEl.style.minHeight = Math.ceil(h) + 'px';
   btn.style.width = w.toFixed(0) + 'px';
   btn.style.height = h.toFixed(0) + 'px';
   btn.style.left = (r.left - m.left + r.width / 2).toFixed(1) + 'px';
@@ -1054,6 +1056,12 @@ function resize(){
   draw();
 }
 window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', function(){ setTimeout(resize, 120); });
+/* 手机首屏：字体/视口尺寸晚一点才定，量早了爆炸框会算大，这里补量几次 */
+if(doc.fonts && doc.fonts.ready){ doc.fonts.ready.then(function(){ measure(); }); }
+window.addEventListener('load', function(){ measure(); });
+setTimeout(measure, 350);
+setTimeout(measure, 1200);
 
 var raf = 0;
 function tick(){
@@ -1198,6 +1206,6 @@ window.addEventListener('storage', function(e){
 
 /* 只有 https（GitHub Pages）才注册离线缓存，本地 file:// 不管 */
 if('serviceWorker' in navigator && location.protocol === 'https:' && !LOCAL_HOST){
-  navigator.serviceWorker.register('sw.js?v=9').catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=10').catch(function(){});
 }
 })();
