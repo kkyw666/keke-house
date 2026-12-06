@@ -1076,7 +1076,10 @@ if(mq.addEventListener) mq.addEventListener('change', function(e){ setMotion(e.m
 setMotion(mq.matches);
 
 /* ================= 启动 ================= */
-var API = (window.HOUSE_API || '').replace(/\/$/, '');
+/* 手机本地部署（Termux 的 127.0.0.1 / localhost）不连 Worker：
+   内容直接用仓库里的 data.js，首屏不等待、不会因为域名被墙而报错 */
+var LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/.test(location.hostname);
+var API = LOCAL_HOST ? '' : (window.HOUSE_API || '').replace(/\/$/, '');
 
 function renderAll(){
   site = DATA.site || site;
@@ -1194,7 +1197,7 @@ window.addEventListener('storage', function(e){
 });
 
 /* 只有 https（GitHub Pages）才注册离线缓存，本地 file:// 不管 */
-if('serviceWorker' in navigator && location.protocol === 'https:'){
-  navigator.serviceWorker.register('sw.js?v=8').catch(function(){});
+if('serviceWorker' in navigator && location.protocol === 'https:' && !LOCAL_HOST){
+  navigator.serviceWorker.register('sw.js?v=9').catch(function(){});
 }
 })();
