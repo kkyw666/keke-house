@@ -133,9 +133,19 @@ async function apiSave(silent){
     var j = await r.json().catch(function(){ return {}; });
     if(r.status === 401){ clearToken(); location.reload(); return false; }
     if(!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
-    setStateLabel('已保存到小屋服务 · ' + stamp(), 'ok');
-    setPublish('线上内容已更新 · ' + stamp());
-    if(!silent) toast('已保存到线上');
+    if(j.sync === 'queued'){
+      setStateLabel('已保存到手机 · 停手 15 秒后同步仓库', 'ok');
+      setPublish('线上（本机）已更新 · 稍后同步 GitHub');
+      if(!silent) toast('已保存，稍后自动同步仓库');
+    }else if(j.sync && j.sync !== 'ok'){
+      setStateLabel('已存到小屋 · 仓库同步失败：' + j.sync.replace(/^failed: /, ''), 'err');
+      setPublish('线上（本机）已更新，GitHub 没同步上 · ' + stamp(), true);
+      if(!silent) toast('已存到本机，但推 GitHub 失败', 4000);
+    }else{
+      setStateLabel('已保存并同步到 GitHub · ' + stamp(), 'ok');
+      setPublish('线上内容已更新（含仓库） · ' + stamp());
+      if(!silent) toast('已保存，GitHub 也更新了');
+    }
     return true;
   }catch(err){
     setStateLabel('保存失败：' + err.message, 'err');

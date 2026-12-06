@@ -825,50 +825,53 @@ function dieSVG(n){
 
 GAMES.dice = {
   title: '骰子对决',
-  sub: 'DICE DUEL / 5 ROUNDS',
+  sub: 'DICE DUEL / 5 ROUNDS · VS BOT',
   time: 0,
-  hud: ['左边', '回合', '右边'],
-  tip: '两个人轮流点自己的骰子 / 五局定胜负',
+  hud: ['你', '回合', '机器人'],
+  tip: '你先掷，机器人接招 / 五局定胜负',
   start: function(s){
     s.record = false;
     s.setHud(1, '1 / 5');
     var wrap = node('div', 'pg-dice');
     wrap.innerHTML =
-      '<div class="pg-side" data-side="l">' +
-        '<h4>左边</h4>' +
-        '<div class="pg-die" id="pgDieL">' + dieSVG(1) + '</div>' +
-        '<button class="btn btn--small" type="button" data-roll="l">掷</button>' +
+      '<div class="pg-side pg-side--you" data-side="p">' +
+        '<h4>你</h4>' +
+        '<div class="pg-die" id="pgDieP">' + dieSVG(1) + '</div>' +
+        '<button class="btn btn--small" type="button" data-roll="p">掷</button>' +
         '<p class="pg-dice-sum">总分 0</p>' +
       '</div>' +
       '<div class="pg-vs">VS</div>' +
-      '<div class="pg-side" data-side="r">' +
-        '<h4>右边</h4>' +
-        '<div class="pg-die" id="pgDieR">' + dieSVG(1) + '</div>' +
-        '<button class="btn btn--small" type="button" data-roll="r">掷</button>' +
+      '<div class="pg-side pg-side--bot" data-side="b">' +
+        '<h4>机器人</h4>' +
+        '<div class="pg-die" id="pgDieB">' + dieSVG(1) + '</div>' +
+        '<p class="pg-dice-wait" id="pgBotWait">等你先掷</p>' +
         '<p class="pg-dice-sum">总分 0</p>' +
       '</div>';
     s.stage.appendChild(wrap);
 
-    var dieL = wrap.querySelector('#pgDieL'), dieR = wrap.querySelector('#pgDieR');
-    var btnL = wrap.querySelector('[data-roll="l"]'), btnR = wrap.querySelector('[data-roll="r"]');
-    var sumL = wrap.querySelector('[data-side="l"] .pg-dice-sum');
-    var sumR = wrap.querySelector('[data-side="r"] .pg-dice-sum');
-    var wins = {l: 0, r: 0}, totals = {l: 0, r: 0}, round = 1, turn = 'l';
-    var vals = {l: 0, r: 0}, rolling = false;
+    var dieP = wrap.querySelector('#pgDieP'), dieB = wrap.querySelector('#pgDieB');
+    var btnP = wrap.querySelector('[data-roll="p"]');
+    var waitB = wrap.querySelector('#pgBotWait');
+    var sideP = wrap.querySelector('[data-side="p"]'), sideB = wrap.querySelector('[data-side="b"]');
+    var sumP = wrap.querySelector('[data-side="p"] .pg-dice-sum');
+    var sumB = wrap.querySelector('[data-side="b"] .pg-dice-sum');
+    var wins = {p: 0, b: 0}, totals = {p: 0, b: 0}, round = 1;
+    var vals = {p: 0, b: 0}, rolling = false, phase = 'you';
 
     function sync(){
-      btnL.disabled = turn !== 'l' || rolling || s.over;
-      btnR.disabled = turn !== 'r' || rolling || s.over;
-      wrap.querySelector('[data-side="l"]').classList.toggle('act', turn === 'l' && !s.over);
-      wrap.querySelector('[data-side="r"]').classList.toggle('act', turn === 'r' && !s.over);
-      s.state(turn === 'l' ? '左边掷' : '右边掷');
+      btnP.disabled = phase !== 'you' || rolling || s.over;
+      sideP.classList.toggle('act', phase === 'you' && !s.over);
+      sideB.classList.toggle('act', phase !== 'you' && !s.over);
+      sideB.classList.toggle('think', phase === 'bot' && !s.over);
+      waitB.textContent =
+        s.over ? '收工' :
+        phase === 'bot' ? '思考中…' :
+        phase === 'result' ? '出了 ' + vals.b :
+        '等你先掷';
+      s.state(phase === 'you' ? '轮到你掷' : phase === 'bot' ? '机器人正在掷…' : '看这一局');
     }
-    function roll(side){
-      if(s.over || rolling || turn !== side) return;
-      rolling = true;
-      var die = side === 'l' ? dieL : dieR;
+    function tumble(die, done){
       die.classList.add('rolling');
-      s.beep(300 + Math.random() * 120, .05, 'square', .03);
       var t = 0;
       var anim = setInterval(function(){
         t++;
@@ -876,47 +879,78 @@ GAMES.dice = {
         if(t > 6){
           clearInterval(anim);
           var v = 1 + ((Math.random() * 6) | 0);
-          vals[side] = v;
           die.innerHTML = dieSVG(v);
           die.classList.remove('rolling');
-          s.beep(620, .08, 'square', .04);
-          rolling = false;
-          if(side === 'l'){ turn = 'r'; sync(); }
-          else resolve();
+          done(v);
         }
       }, 70);
       s.timers.push(anim);
     }
+    function playerRoll(){
+      if(s.over || rolling || phase !== 'you') return;
+      rolling = true;
+      btnP.disabled = true;
+      s.beep(300 + Math.random() * 120, .05, 'square', .03);
+      tumble(dieP, function(v){
+        vals.p = v;
+        s.beep(620, .08, 'square', .04);
+        rolling = false;
+        phase = 'bot';
+        sync();
+        s.state('你掷出 ' + v + ' · 机器人接招');
+        s.after(700, botRoll);
+      });
+    }
+    function botRoll(){
+      if(s.over || phase !== 'bot') return;
+      rolling = true;
+      sync();
+      s.beep(220, .06, 'sawtooth', .025);
+      s.after(240, function(){
+        if(s.over) return;
+        tumble(dieB, function(v){
+          vals.b = v;
+          s.beep(520, .08, 'square', .04);
+          rolling = false;
+          phase = 'result';
+          resolve();
+        });
+      });
+    }
     function resolve(){
-      var a = vals.l, b = vals.r;
-      totals.l += a; totals.r += b;
-      sumL.textContent = '总分 ' + totals.l;
-      sumR.textContent = '总分 ' + totals.r;
-      if(a > b){ wins.l++; s.state('左边赢这一局'); }
-      else if(b > a){ wins.r++; s.state('右边赢这一局'); }
-      else s.state('这一局平');
-      s.setHud(0, wins.l); s.setHud(2, wins.r);
-      s.beep(a === b ? 420 : 700, .1, 'triangle', .04);
+      var a = vals.p, b = vals.b;
+      totals.p += a; totals.b += b;
+      sumP.textContent = '总分 ' + totals.p;
+      sumB.textContent = '总分 ' + totals.b;
+      var line;
+      if(a > b){ wins.p++; line = '你赢这一局 · ' + a + ' : ' + b; }
+      else if(b > a){ wins.b++; line = '机器人赢这一局 · ' + a + ' : ' + b; }
+      else { line = '这一局平 · ' + a + ' : ' + b; }
+      s.setHud(0, wins.p); s.setHud(2, wins.b);
+      s.beep(a === b ? 420 : (a > b ? 760 : 220), .1, 'triangle', .04);
+      sync();
+      s.state(line);
       s.after(950, function(){
         if(s.over) return;
         if(round >= 5){ finish(); return; }
         round++;
-        vals = {l: 0, r: 0};
+        vals = {p: 0, b: 0};
         s.setHud(1, round + ' / 5');
-        turn = 'l';
+        phase = 'you';
         sync();
       });
     }
     function finish(){
-      var big = wins.l + ' : ' + wins.r;
-      var verdict = wins.l > wins.r ? '左边赢' : (wins.r > wins.l ? '右边赢' : '平手');
-      s.end(verdict + ' · 总分 ' + totals.l + ' / ' + totals.r, big, '比分');
+      btnP.disabled = true;
+      waitB.textContent = '收工';
+      var big = wins.p + ' : ' + wins.b;
+      var verdict = wins.p > wins.b ? '你赢了机器人' : (wins.b > wins.p ? '机器人赢了' : '和机器人打成平手');
+      s.end(verdict + ' · 总分 ' + totals.p + ' / ' + totals.b, big, '你 : 机器人');
     }
-    btnL.addEventListener('click', function(){ roll('l'); });
-    btnR.addEventListener('click', function(){ roll('r'); });
+    btnP.addEventListener('click', playerRoll);
+    sideP.addEventListener('click', playerRoll);
     s.key(function(e){
-      if(e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft'){ e.preventDefault(); roll('l'); }
-      if(e.key === 'l' || e.key === 'L' || e.key === 'ArrowRight'){ e.preventDefault(); roll('r'); }
+      if(e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft'){ e.preventDefault(); playerRoll(); }
     });
     sync();
   }

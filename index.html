@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="小屋">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="house.css?v=12">
+<link rel="stylesheet" href="house.css?v=14">
 </head>
 <body>
 
@@ -70,6 +70,14 @@
           <button class="p-btn play" id="pPlay" type="button" aria-label="播放">▶</button>
           <button class="p-btn" id="pNext" type="button" aria-label="下一首">›</button>
         </div>
+      </div>
+
+      <div class="p-list" id="pList" aria-label="歌单目录">
+        <div class="p-list-head">
+          <span class="p-list-label">PLAYLIST / 歌单目录</span>
+          <span class="p-list-count" id="pListCount">00 首</span>
+        </div>
+        <div class="p-list-rows" id="pListRows" role="listbox" aria-label="选择歌曲"></div>
       </div>
 
       <div class="hero-meta" id="heroMeta"></div>
@@ -187,9 +195,9 @@
   </div>
 </div>
 
-<script src="data.js?v=12"></script>
-<script src="api.js?v=12"></script>
-<script src="games.js?v=12"></script>
-<script src="house.js?v=12"></script>
+<script src="data.js?v=14"></script>
+<script src="api.js?v=14"></script>
+<script src="games.js?v=14"></script>
+<script src="house.js?v=14"></script>
 </body>
 </html>

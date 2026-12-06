@@ -168,12 +168,80 @@ function paintPlayer(){
   $('pPlay').setAttribute('aria-label', playing ? '暂停' : '播放');
   playerEl.classList.toggle('playing', playing);
   playerEl.classList.toggle('empty', !(t && t.url));
+  paintList();
 }
 function paintProgress(){
   var d = audio.duration, pct = (d && isFinite(d)) ? clamp(audio.currentTime / d * 100, 0, 100) : 0;
   $('pFill').style.width = pct.toFixed(1) + '%';
   $('pBar').setAttribute('aria-valuenow', Math.round(pct));
 }
+
+/* ---------- 歌单目录（五行窗口，滚轮滑） ---------- */
+var listBox = $('pList'), listRows = $('pListRows'), listCount = $('pListCount');
+function buildList(){
+  listRows.innerHTML = '';
+  tracks.forEach(function(t, i){
+    var b = doc.createElement('button');
+    b.type = 'button';
+    b.className = 'p-row';
+    b.setAttribute('role', 'option');
+    b.setAttribute('data-i', String(i));
+    b.innerHTML =
+      '<span class="p-row-num">' + String(i + 1).padStart(2, '0') + '</span>' +
+      '<span class="p-row-txt"><b></b><i></i></span>' +
+      '<span class="p-row-eq" aria-hidden="true"><s></s><s></s><s></s></span>';
+    b.querySelector('b').textContent = t.title || '未命名曲目';
+    b.querySelector('i').textContent = (t.artist || ('歌单 ' + (i + 1) + ' / ' + tracks.length)) + (t.url ? '' : ' · 无音频');
+    if(!t.url) b.classList.add('no-audio');
+    listRows.appendChild(b);
+  });
+  if(tracks.length && tracks.length < 5){
+    for(var k = tracks.length; k < 5; k++){
+      var slot = doc.createElement('div');
+      slot.className = 'p-row p-row--empty';
+      slot.setAttribute('aria-hidden', 'true');
+      slot.innerHTML =
+        '<span class="p-row-num">' + String(k + 1).padStart(2, '0') + '</span>' +
+        '<span class="p-row-txt"><b>空位</b><i>去后台加一首</i></span>';
+      listRows.appendChild(slot);
+    }
+  }
+  listCount.textContent = String(tracks.length).padStart(2, '0') + ' 首';
+  listBox.classList.toggle('is-empty', !tracks.length);
+  paintList();
+  listBox.classList.toggle('has-more', listRows.scrollHeight > listRows.clientHeight + 1);
+}
+function paintList(){
+  var rows = listRows.children;
+  for(var i = 0; i < rows.length; i++){
+    var on = i === ti;
+    rows[i].classList.toggle('on', on);
+    rows[i].classList.toggle('live', on && playing);
+    rows[i].setAttribute('aria-selected', on ? 'true' : 'false');
+  }
+  var cur = rows[ti];
+  if(!cur) return;
+  var top = cur.offsetTop, h = cur.offsetHeight, vh = listRows.clientHeight;
+  if(top < listRows.scrollTop) listRows.scrollTop = top;
+  else if(top + h > listRows.scrollTop + vh) listRows.scrollTop = top + h - vh;
+}
+listRows.addEventListener('click', function(e){
+  var row = e.target && e.target.closest ? e.target.closest('.p-row') : null;
+  if(!row) return;
+  var i = parseInt(row.getAttribute('data-i'), 10);
+  if(isNaN(i)) return;
+  unmuteUi();
+  if(i === ti) togglePlay();
+  else playTrack(i, true);
+});
+/* 竖向滚轮照常滑；触控板的横向滚轮也映射成上下 */
+listRows.addEventListener('wheel', function(e){
+  if(Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+  if(listRows.scrollHeight <= listRows.clientHeight) return;
+  listRows.scrollTop += e.deltaX;
+  e.preventDefault();
+}, {passive:false});
+
 function playTrack(i, autoplay){
   if(!tracks.length){ toast('歌单还是空的，去后台加一首'); return; }
   ti = (i + tracks.length) % tracks.length;
@@ -313,6 +381,7 @@ function loadTracks(){
   try{ audio.pause(); audio.removeAttribute('src'); audio.load(); }catch(_){}
   paintPlayer();
   paintProgress();
+  buildList();
 }
 paintPlayer();
 
@@ -1206,6 +1275,6 @@ window.addEventListener('storage', function(e){
 
 /* 只有 https（GitHub Pages）才注册离线缓存，本地 file:// 不管 */
 if('serviceWorker' in navigator && location.protocol === 'https:' && !LOCAL_HOST){
-  navigator.serviceWorker.register('sw.js?v=12').catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=14').catch(function(){});
 }
 })();
