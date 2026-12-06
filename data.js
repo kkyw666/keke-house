@@ -48,6 +48,12 @@ window.SITE_DATA = {
       "artist": "小屋歌单 · 01",
       "url": "https://kkyw666.github.io/keke-house/music/starlight.mp3",
       "cover": ""
+    },
+    {
+      "title": "形容",
+      "artist": "",
+      "url": "https://kkyw666.github.io/keke-house/music/xingrong.mp3",
+      "cover": ""
     }
   ],
   "games": [
