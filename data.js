@@ -102,6 +102,20 @@ window.SITE_DATA = {
       "builtin": "color"
     },
     {
+      "id": "bfcm-skate",
+      "title": "滑板乐园",
+      "sub": "BFCM SKATE",
+      "desc": "海边滑板场，方向键滑，空格起跳，落水就重来。",
+      "kind": "街机",
+      "meta": "街机 · 联机 · 3D",
+      "color": "#4ea8de",
+      "art": "pixel",
+      "cover": "https://kkyw666.github.io/keke-house/covers/bfcm-skate.jpg",
+      "link": "https://kkyw666.github.io/bfcm-skate-link/",
+      "mode": "联机",
+      "live": true
+    },
+    {
       "id": "memory",
       "title": "记忆方阵",
       "sub": "MEMORY GRID",
@@ -130,20 +144,6 @@ window.SITE_DATA = {
       "mode": "单机",
       "live": true,
       "builtin": "stack"
-    },
-    {
-      "id": "bfcm-skate",
-      "title": "滑板乐园",
-      "sub": "BFCM SKATE",
-      "desc": "海边滑板场，方向键滑，空格起跳，落水就重来。",
-      "kind": "街机",
-      "meta": "街机 · 联机 · 3D",
-      "color": "#4ea8de",
-      "art": "pixel",
-      "cover": "https://kkyw666.github.io/keke-house/covers/bfcm-skate.jpg",
-      "link": "https://kkyw666.github.io/bfcm-skate-link/",
-      "mode": "联机",
-      "live": true
     },
     {
       "id": "word",
