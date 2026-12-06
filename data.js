@@ -17,7 +17,7 @@ window.SITE_DATA = {
     "vault": {
       "eyebrow": "KEKE'S CLOUD / 可可叔叔的云盘",
       "title": "可可叔叔的云盘",
-      "sub": "游戏包、图包和素材，都在里面。",
+      "sub": "图包和素材，都在里面，需要秘钥和梯子。",
       "button": "打开云盘",
       "href": "https://keke-drive.kekecloud4ad9.workers.dev/"
     },
@@ -51,7 +51,7 @@ window.SITE_DATA = {
     },
     {
       "title": "形容",
-      "artist": "",
+      "artist": "小屋歌单 · 01",
       "url": "https://kkyw666.github.io/keke-house/music/xingrong.mp3",
       "cover": ""
     }
@@ -163,6 +163,20 @@ window.SITE_DATA = {
       "builtin": "sound"
     },
     {
+      "id": "bfcm-skate",
+      "title": "滑板乐园",
+      "sub": "BFCM SKATE",
+      "desc": "海边滑板场，方向键滑，空格起跳，落水就重来。",
+      "kind": "街机",
+      "meta": "街机 · 联机 · 3D",
+      "color": "#4ea8de",
+      "art": "pixel",
+      "cover": "https://kkyw666.github.io/keke-house/covers/bfcm-skate.jpg",
+      "link": "https://kkyw666.github.io/bfcm-skate-link/",
+      "mode": "联机",
+      "live": true
+    },
+    {
       "id": "dice",
       "title": "骰子对决",
       "sub": "DICE DUEL",
@@ -176,20 +190,6 @@ window.SITE_DATA = {
       "mode": "单机",
       "live": true,
       "builtin": "dice"
-    },
-    {
-      "id": "bfcm-skate",
-      "title": "滑板乐园",
-      "sub": "BFCM SKATE",
-      "desc": "海边滑板场，方向键滑，空格起跳，落水就重来。",
-      "kind": "街机",
-      "meta": "街机 · 联机 · 3D",
-      "color": "#4ea8de",
-      "art": "pixel",
-      "cover": "https://kkyw666.github.io/keke-house/covers/bfcm-skate.jpg",
-      "link": "https://kkyw666.github.io/bfcm-skate-link/",
-      "mode": "联机",
-      "live": true
     },
     {
       "id": "lucky-draw",
