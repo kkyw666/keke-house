@@ -1185,6 +1185,6 @@ window.addEventListener('storage', function(e){
 
 /* 只有 https（GitHub Pages）才注册离线缓存，本地 file:// 不管 */
 if('serviceWorker' in navigator && location.protocol === 'https:'){
-  navigator.serviceWorker.register('sw.js?v=4').catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=5').catch(function(){});
 }
 })();

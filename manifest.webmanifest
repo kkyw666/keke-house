@@ -1,10 +1,12 @@
 {
+  "id": "./",
   "name": "可可叔叔的小屋",
   "short_name": "小屋",
   "description": "放点歌，放点游戏，也放一点日常。",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
   "background_color": "#fafaf5",
   "theme_color": "#fafaf5",
