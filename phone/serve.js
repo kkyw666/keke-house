@@ -189,6 +189,7 @@ async function handleApi(req, res, url) {
     let obj;
     try { obj = JSON.parse(body.toString('utf8')); } catch (e) { return json(res, 400, { ok: false, error: '内容不是合法 JSON' }); }
     try { writeData(obj); } catch (e) { return json(res, 500, { ok: false, error: '写入失败：' + e.message }); }
+    try { fs.writeFileSync(path.join(root, 'data', '.last-local-save'), String(Date.now())); } catch (e) { /* 标记失败不影响保存 */ }
     scheduleDataSync();
     return json(res, 200, { ok: true, updated: Date.now(), sync: 'queued' });
   }

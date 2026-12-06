@@ -21,6 +21,9 @@ fails=0
 while true; do
   sleep 120
 
+  # 先看仓库有没有新内容（别的设备/对话改的），有就拉下来
+  node "$ROOT/phone/pull.js" >> "$LOG" 2>&1
+
   if ! curl -sS --max-time 6 "http://127.0.0.1:$PORT/" >/dev/null 2>&1; then
     restart "本地服务没响应"
     fails=0

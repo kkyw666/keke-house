@@ -35,5 +35,11 @@ elif command -v python3 >/dev/null 2>&1; then
 else
   nohup node "$DIR/phone/serve.js" "$DIR" "$PORT" > "$DIR/server.log" 2>&1 &
 fi
+
+echo "== 重启看门狗 =="
+pkill -f house-watchdog 2>/dev/null || true
+sleep 1
+nohup sh "$DIR/phone/house-watchdog" >/dev/null 2>&1 &
+
 sleep 1
 echo "已更新： http://127.0.0.1:$PORT"
