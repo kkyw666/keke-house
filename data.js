@@ -40,7 +40,7 @@ window.SITE_DATA = {
         }
       ]
     },
-    "footNote": "按 R 重新随机配色 / 按 Esc 退出游戏 / 主页所有形状都是真的"
+    "footNote": "按 R 重新随机配色 / 按 Esc 退出游戏 / 主页所有形状都是真的 / 手机版"
   },
   "music": [
     {
