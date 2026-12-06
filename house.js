@@ -658,14 +658,21 @@ function renderGames(){
   var list = DATA.games || [];
   list.forEach(function(g, i){
     var live = isLive(g);
-    var card = doc.createElement('article');
+    var external = !!(live && g.link && !(g.builtin && window.HOUSE_GAMES && window.HOUSE_GAMES.has(g.builtin)));
+    var card = doc.createElement(external ? 'a' : 'article');
     card.className = 'card';
-    card.tabIndex = 0;
-    card.setAttribute('role', 'button');
+    if(external){
+      card.href = g.link;
+      card.target = '_blank';
+      card.rel = 'noopener noreferrer';
+    }else{
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
+    }
     card.setAttribute('data-k', g.kind || '其它');
     card.setAttribute('data-mode', g.mode === '联机' ? '联机' : '单机');
     card.setAttribute('data-live', live ? '1' : '0');
-    card.setAttribute('aria-label', (g.title || '游戏') + (live ? '，可以玩' : '，还在制作'));
+    card.setAttribute('aria-label', (g.title || '游戏') + (live ? (external ? '，新标签打开' : '，可以玩') : '，还在制作'));
     card.style.setProperty('--c', g.color || '#4ea8de');
 
     var coverInner = '<span class="no">' + String(i + 1).padStart(2, '0') + '</span>' +
@@ -685,19 +692,21 @@ function renderGames(){
       '<div class="card-top"><h3>' + esc(g.title || '未命名') + '</h3><span class="en">' + esc(g.sub || '') + '</span></div>' +
       '<p>' + esc(g.desc || '') + '</p>' +
       '<div class="card-foot"><span class="meta">' + esc(g.meta || g.kind || '') + '</span>' +
-      (live ? '<button class="mini" type="button">▶ 开始</button>'
+      (live ? (external ? '<span class="mini">↗ 去玩</span>' : '<button class="mini" type="button">▶ 开始</button>')
             : '<button class="mini mini--soon" type="button" disabled>敬请期待</button>') +
       '</div>';
 
     card.appendChild(cover);
     card.appendChild(body);
-    card.addEventListener('click', function(e){
-      if(e.target.closest('.mini--soon')) return;
-      launchGame(g, card);
-    });
-    card.addEventListener('keydown', function(e){
-      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); launchGame(g, card); }
-    });
+    if(!external){
+      card.addEventListener('click', function(e){
+        if(e.target.closest('.mini--soon')) return;
+        launchGame(g, card);
+      });
+      card.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); launchGame(g, card); }
+      });
+    }
     grid.appendChild(card);
     cards.push(card);
   });
@@ -1186,6 +1195,6 @@ window.addEventListener('storage', function(e){
 
 /* 只有 https（GitHub Pages）才注册离线缓存，本地 file:// 不管 */
 if('serviceWorker' in navigator && location.protocol === 'https:'){
-  navigator.serviceWorker.register('sw.js?v=6').catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=7').catch(function(){});
 }
 })();
