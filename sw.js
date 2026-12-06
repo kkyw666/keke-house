@@ -4,16 +4,16 @@
    - 样式和脚本：先用缓存立刻画出来，后台再更新
    - 音频等 Range 请求不经过缓存，拖动进度不受影响 */
 
-var CACHE = 'keke-house-v7';
+var CACHE = 'keke-house-v8';
 
 var SHELL = [
   './',
   './index.html',
-  './house.css?v=7',
-  './house.js?v=7',
-  './games.js?v=7',
-  './data.js?v=7',
-  './api.js?v=7',
+  './house.css?v=8',
+  './house.js?v=8',
+  './games.js?v=8',
+  './data.js?v=8',
+  './api.js?v=8',
   './manifest.webmanifest',
   './icons/icon-180.png',
   './icons/icon-192.png',

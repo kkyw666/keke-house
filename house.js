@@ -672,7 +672,7 @@ function renderGames(){
     card.setAttribute('data-k', g.kind || '其它');
     card.setAttribute('data-mode', g.mode === '联机' ? '联机' : '单机');
     card.setAttribute('data-live', live ? '1' : '0');
-    card.setAttribute('aria-label', (g.title || '游戏') + (live ? (external ? '，新标签打开' : '，可以玩') : '，还在制作'));
+    card.setAttribute('aria-label', (g.title || '游戏') + (live ? '，可以玩' : '，还在制作'));
     card.style.setProperty('--c', g.color || '#4ea8de');
 
     var coverInner = '<span class="no">' + String(i + 1).padStart(2, '0') + '</span>' +
@@ -692,7 +692,7 @@ function renderGames(){
       '<div class="card-top"><h3>' + esc(g.title || '未命名') + '</h3><span class="en">' + esc(g.sub || '') + '</span></div>' +
       '<p>' + esc(g.desc || '') + '</p>' +
       '<div class="card-foot"><span class="meta">' + esc(g.meta || g.kind || '') + '</span>' +
-      (live ? (external ? '<span class="mini">↗ 去玩</span>' : '<button class="mini" type="button">▶ 开始</button>')
+      (live ? (external ? '<span class="mini">▶ 开始</span>' : '<button class="mini" type="button">▶ 开始</button>')
             : '<button class="mini mini--soon" type="button" disabled>敬请期待</button>') +
       '</div>';
 
@@ -1195,6 +1195,6 @@ window.addEventListener('storage', function(e){
 
 /* 只有 https（GitHub Pages）才注册离线缓存，本地 file:// 不管 */
 if('serviceWorker' in navigator && location.protocol === 'https:'){
-  navigator.serviceWorker.register('sw.js?v=7').catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=8').catch(function(){});
 }
 })();
