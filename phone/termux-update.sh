@@ -17,7 +17,7 @@ rm -f site.tar.gz
 
 echo "== 覆盖站点文件 =="
 cd "$DIR"
-for f in index.html house.css house.js games.js data.js api.js manifest.webmanifest sw.js admin.html admin.css admin.js README.md covers icons music; do
+for f in index.html house.css house.js games.js data.js api.js manifest.webmanifest sw.js admin.html admin.css admin.js README.md covers icons music phone; do
   if [ -e "$TMP/pkg/$f" ]; then
     rm -rf "$DIR/$f"
     cp -R "$TMP/pkg/$f" "$DIR/$f"
@@ -27,6 +27,13 @@ rm -rf "$TMP"
 
 echo "== 重启服务（端口 $PORT） =="
 pkill -f "http.server $PORT" 2>/dev/null || true
-nohup python -m http.server "$PORT" --bind 127.0.0.1 > "$DIR/server.log" 2>&1 &
+pkill -f "serve.js $DIR" 2>/dev/null || true
+if command -v python >/dev/null 2>&1; then
+  nohup python -m http.server "$PORT" --bind 127.0.0.1 > "$DIR/server.log" 2>&1 &
+elif command -v python3 >/dev/null 2>&1; then
+  nohup python3 -m http.server "$PORT" --bind 127.0.0.1 > "$DIR/server.log" 2>&1 &
+else
+  nohup node "$DIR/phone/serve.js" "$DIR" "$PORT" > "$DIR/server.log" 2>&1 &
+fi
 sleep 1
 echo "已更新： http://127.0.0.1:$PORT"
