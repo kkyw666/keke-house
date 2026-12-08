@@ -80,6 +80,20 @@ window.SITE_DATA = {
       "live": true
     },
     {
+      "id": "cold-smoke",
+      "title": "雪迹",
+      "sub": "COLD SMOKE",
+      "desc": "一个人，一座山，一直往下。云海、树林、旗门，一口气滑到底。",
+      "kind": "雪山",
+      "meta": "雪山 · 联机 · 3D",
+      "color": "#ffd08a",
+      "art": "pixel",
+      "cover": "https://kkyw666.github.io/keke-house/covers/cold-smoke.jpg",
+      "link": "https://kkyw666.github.io/cold-smoke-link/",
+      "mode": "联机",
+      "live": true
+    },
+    {
       "id": "whack",
       "title": "形状打地鼠",
       "sub": "SHAPE WHACK",
