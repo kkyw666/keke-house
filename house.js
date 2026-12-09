@@ -1155,7 +1155,7 @@ setMotion(mq.matches);
 /* ================= 启动 ================= */
 /* 手机本地部署（Termux 的 127.0.0.1 / localhost）不连 Worker：
    内容直接用仓库里的 data.js，首屏不等待、不会因为域名被墙而报错 */
-var LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/.test(location.hostname) || /\.trycloudflare\.com$/.test(location.hostname);
+var LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/.test(location.hostname) || /\.trycloudflare\.com$/.test(location.hostname) || /\.kekepart\.top$/.test(location.hostname);
 var API = LOCAL_HOST ? '' : (window.HOUSE_API || '').replace(/\/$/, '');
 
 function renderAll(){
