@@ -229,6 +229,61 @@ async function handleApi(req, res, url) {
   return json(res, 404, { ok: false, error: '没有这个接口' });
 }
 
+/* ---------- 游戏反代（IPv6 直连时按主机名分流） ---------- */
+/* house.kekepart.top:8090 -> 本服务；lucky/skate/ski:8090 -> 各自端口 */
+const GAME_HOSTS = { lucky: 8737, skate: 8790, ski: 8738 };
+
+function gamePortForHost(hostHeader) {
+  const name = String(hostHeader || '').split(':')[0].toLowerCase();
+  return GAME_HOSTS[name.split('.')[0]] || 0;
+}
+
+function proxyTo(req, res, targetPort) {
+  const headers = Object.assign({}, req.headers, { host: '127.0.0.1:' + targetPort });
+  delete headers['accept-encoding'];
+  const up = http.request({
+    host: '127.0.0.1', port: targetPort, path: req.url, method: req.method, headers: headers
+  }, function (ur) {
+    res.writeHead(ur.statusCode || 502, ur.headers);
+    ur.pipe(res);
+  });
+  up.on('error', function () {
+    try {
+      res.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' });
+      res.end('game offline');
+    } catch (e) { /* ignore */ }
+  });
+  req.pipe(up);
+}
+
+function proxyUpgrade(req, socket, head, targetPort) {
+  const headers = Object.assign({}, req.headers, { host: '127.0.0.1:' + targetPort });
+  const up = http.request({
+    host: '127.0.0.1', port: targetPort, path: req.url, method: req.method, headers: headers
+  });
+  function writeHead(status, message, h) {
+    const lines = ['HTTP/1.1 ' + status + ' ' + message];
+    Object.keys(h || {}).forEach(function (k) { lines.push(k + ': ' + h[k]); });
+    socket.write(lines.join('\r\n') + '\r\n\r\n');
+  }
+  up.on('upgrade', function (pres, psock, phead) {
+    writeHead(101, 'Switching Protocols', pres.headers);
+    if (phead && phead.length) socket.write(phead);
+    psock.pipe(socket);
+    socket.pipe(psock);
+    psock.on('error', function () { socket.destroy(); });
+    socket.on('error', function () { psock.destroy(); });
+  });
+  up.on('response', function (pres) {
+    writeHead(pres.statusCode || 502, pres.statusMessage || 'Bad Gateway', pres.headers);
+    pres.pipe(socket);
+  });
+  up.on('error', function () {
+    try { socket.end('HTTP/1.1 502 Bad Gateway\r\n\r\n'); } catch (e) { /* ignore */ }
+  });
+  up.end();
+}
+
 /* ---------- 静态文件 ---------- */
 function serveStatic(req, res, url) {
   let rel = decodeURIComponent(url.pathname);
@@ -266,9 +321,12 @@ function serveStatic(req, res, url) {
   });
 }
 
-http.createServer((req, res) => {
+const server = http.createServer((req, res) => {
   let url;
   try { url = new URL(req.url || '/', 'http://127.0.0.1'); } catch (e) { res.writeHead(400); return res.end('bad url'); }
+
+  const gamePort = gamePortForHost(req.headers.host);
+  if (gamePort) { proxyTo(req, res, gamePort); return; }
 
   if (url.pathname.startsWith('/api/')) {
     handleApi(req, res, url).catch((e) => {
@@ -277,7 +335,22 @@ http.createServer((req, res) => {
     return;
   }
   serveStatic(req, res, url);
-}).listen(port, '0.0.0.0', () => {
+});
+
+/* WebSocket（滑板乐园 / 滑雪 / 摇奖机联机）也要透传 */
+server.on('upgrade', (req, socket, head) => {
+  const gamePort = gamePortForHost(req.headers.host);
+  if (!gamePort) { socket.destroy(); return; }
+  proxyUpgrade(req, socket, head, gamePort);
+});
+
+/* 不写 host → Node 自动双栈（:: 同时收 IPv4/IPv6），IPv6 直连与隧道回源都能用 */
+server.listen(port, () => {
   ensurePass();
+  const v6 = Object.values(require('os').networkInterfaces()).flat()
+    .filter((i) => i.family === 'IPv6' || i.family === 6)
+    .map((i) => i.address)
+    .filter((a) => a && a !== '::1' && !/^fe80/i.test(a));
   console.log('serving ' + root + ' on http://127.0.0.1:' + port + ' (+ /api)');
+  if (v6.length) console.log('ipv6: http://[' + v6[0] + ']:' + port + '/');
 });
