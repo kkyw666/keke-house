@@ -44,6 +44,12 @@ window.SITE_DATA = {
   },
   "music": [
     {
+      "title": "星光下的梦想",
+      "artist": "小屋歌单 · 01",
+      "url": "https://kkyw666.github.io/keke-house/music/starlight.mp3",
+      "cover": ""
+    },
+    {
       "title": "形容",
       "artist": "小屋歌单 · 01",
       "url": "https://kkyw666.github.io/keke-house/music/xingrong.mp3",
@@ -61,7 +67,7 @@ window.SITE_DATA = {
       "color": "#e63946",
       "art": "dice",
       "cover": "https://kkyw666.github.io/keke-house/covers/lucky-draw.jpg",
-      "link": "https://kkyw666.github.io/lucky-draw-link/",
+      "link": "http://lucky.kekepart.top:8090/",
       "mode": "联机",
       "live": true
     },
@@ -75,21 +81,7 @@ window.SITE_DATA = {
       "color": "#4ea8de",
       "art": "pixel",
       "cover": "https://kkyw666.github.io/keke-house/covers/bfcm-skate.jpg",
-      "link": "https://kkyw666.github.io/bfcm-skate-link/",
-      "mode": "联机",
-      "live": true
-    },
-    {
-      "id": "cold-smoke",
-      "title": "雪迹",
-      "sub": "COLD SMOKE",
-      "desc": "一个人，一座山，一直往下。云海、树林、旗门，一口气滑到底。",
-      "kind": "雪山",
-      "meta": "雪山 · 联机 · 3D",
-      "color": "#ffd08a",
-      "art": "pixel",
-      "cover": "https://kkyw666.github.io/keke-house/covers/cold-smoke.jpg",
-      "link": "https://kkyw666.github.io/cold-smoke-link/",
+      "link": "http://skate.kekepart.top:8090/",
       "mode": "联机",
       "live": true
     },
@@ -202,9 +194,9 @@ window.SITE_DATA = {
       "id": "dice",
       "title": "骰子对决",
       "sub": "DICE DUEL",
-      "desc": "两个人轮流掷，比大小，也比起伏。",
+      "desc": "你先掷，机器人接招，五局比大小也比起伏。",
       "kind": "街机",
-      "meta": "桌游 · 2 人 · 同屏",
+      "meta": "桌游 · 人机 · 单人",
       "color": "#f1c40f",
       "art": "dice",
       "cover": "",
