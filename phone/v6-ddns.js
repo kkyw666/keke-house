@@ -10,7 +10,7 @@ const ROOT = path.resolve(__dirname, '..');
 const TOKEN_FILE = path.join(ROOT, 'data', 'cf-token.txt');
 const STATE_FILE = path.join(ROOT, 'data', '.last-v6');
 const ZONE_ID = 'dfb0ff7bfe2b8a376fbbea896e666c24';
-const NAMES = ['house', 'lucky', 'skate', 'ski'];
+const NAMES = ['house', 'www', 'lucky', 'skate', 'ski'];
 
 function token() {
   try { return fs.readFileSync(TOKEN_FILE, 'utf8').trim(); } catch (e) { return ''; }
