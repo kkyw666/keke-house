@@ -1,5 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/sh
-# 小屋看门狗：只在真挂的时候重启（连续 3 次失败），避免频繁换隧道地址
+# 小屋看门狗：只在真挂的时候重启（连续 3 次失败）
+# 外网走 IPv6 直连，这里检查「本机 IPv6 能不能自洽地被访问」+「AAAA 是否还是这个地址」
 PREFIX=${PREFIX:-/data/data/com.termux/files/usr}
 PATH=$PREFIX/bin:$PATH
 export PATH
@@ -30,14 +31,25 @@ while true; do
     continue
   fi
 
-  if curl -sS --max-time 20 "https://$HOSTNAME/" >/dev/null 2>&1; then
+  # 当前全局 IPv6（跳过链路本地）
+  V6=$(ip -6 addr show 2>/dev/null | sed -n 's/.*inet6 \(2[0-9a-f:]*\)\/.*/\1/p' | grep -v '^fe80' | head -1)
+
+  if [ -n "$V6" ] && curl -sS --max-time 10 -g "http://[$V6]:$PORT/" >/dev/null 2>&1; then
     fails=0
   else
     fails=$((fails + 1))
-    echo "[$(date '+%m-%d %H:%M')] 隧道第 $fails 次不通" >> "$LOG"
+    echo "[$(date '+%m-%d %H:%M')] IPv6 第 $fails 次不通 ($V6)" >> "$LOG"
     if [ "$fails" -ge 3 ]; then
-      restart "隧道连续 3 次不通"
+      restart "IPv6 连续 3 次不通"
       fails=0
+      continue
     fi
+  fi
+
+  # 地址变了就立刻同步 AAAA，别等 5 分钟
+  SAVED=$(cat "$ROOT/data/.last-v6" 2>/dev/null | tr -d '\r\n')
+  if [ -n "$V6" ] && [ "$V6" != "$SAVED" ]; then
+    echo "[$(date '+%m-%d %H:%M')] IPv6 变了 $SAVED -> $V6，同步 AAAA" >> "$LOG"
+    node "$ROOT/phone/v6-ddns.js" >> "$LOG" 2>&1
   fi
 done
