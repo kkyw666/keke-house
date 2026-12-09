@@ -1,7 +1,8 @@
 #!/data/data/com.termux/files/usr/bin/sh
 # ============================================================
 # 可可叔叔的小屋 · 手机端启动（Termux）
-# 服务 :8090 + 命名隧道 house.kekepart.top（固定地址，无 429）
+# 站点 :8090 双栈；按 Host 反代 lucky/skate/ski
+# 对外走 IPv6 直连：AAAA 记录由 v6-ddns.js 自动跟着手机地址走
 # ============================================================
 PREFIX=${PREFIX:-/data/data/com.termux/files/usr}
 PATH=$PREFIX/bin:$PATH
@@ -11,12 +12,14 @@ export PREFIX
 ROOT=$HOME/keke-house
 PORT=8090
 CFLOG=$HOME/keke-house-cf.log
+DDNSLOG=$HOME/keke-house-v6.log
 LOG=$ROOT/server.log
 TOKENFILE=$ROOT/data/tunnel-token.txt
 HOSTNAME=house.kekepart.top
 
-echo "[1/5] 清理旧进程"
+echo "[1/6] 清理旧进程"
 pkill -f 'house-watchdog' 2>/dev/null
+pkill -f 'v6-ddns.js' 2>/dev/null
 pkill -f "serve.js $ROOT" 2>/dev/null
 for p in $(pgrep -f 'cloudflared tunnel' 2>/dev/null); do
   CMD=$(cat /proc/$p/cmdline 2>/dev/null | tr '\0' ' ')
@@ -26,10 +29,10 @@ for p in $(pgrep -f 'cloudflared tunnel' 2>/dev/null); do
 done
 sleep 1
 
-echo "[2/5] 持有 wake-lock"
+echo "[2/6] 持有 wake-lock"
 command -v termux-wake-lock >/dev/null 2>&1 && termux-wake-lock
 
-echo "[3/5] 启动站点服务 :$PORT"
+echo "[3/6] 启动站点服务 :$PORT（IPv4 + IPv6）"
 cd "$ROOT" || exit 1
 nohup "$PREFIX/bin/node" "$ROOT/phone/serve.js" "$ROOT" "$PORT" >> "$LOG" 2>&1 &
 echo "     pid=$!"
@@ -41,7 +44,13 @@ while [ $i -lt 25 ]; do
   fi
 done
 
-echo "[4/5] 启动命名隧道 → $HOSTNAME"
+echo "[4/6] 同步 IPv6 地址到 AAAA 记录"
+node "$ROOT/phone/v6-ddns.js" >> "$DDNSLOG" 2>&1
+tail -1 "$DDNSLOG" 2>/dev/null | sed 's/^/     /'
+setsid nohup node "$ROOT/phone/v6-ddns.js" --loop </dev/null >> "$DDNSLOG" 2>&1 &
+echo "     常驻 pid=$!"
+
+echo "[5/6] 启动命名隧道（IPv4 线路若解封可直接复用）"
 TK=$(cat "$TOKENFILE" 2>/dev/null | tr -d '\r\n')
 if [ -z "$TK" ]; then
   echo "     没有 token（$TOKENFILE），跳过隧道"
@@ -50,21 +59,17 @@ else
   setsid nohup proot-distro login alpine -- /usr/bin/cloudflared tunnel --no-autoupdate run --token "$TK" \
     </dev/null > "$CFLOG" 2>&1 &
   echo "     pid=$!"
-  i=0
-  while [ $i -lt 40 ]; do
-    i=$((i+1)); sleep 2
-    if curl -sS --max-time 4 -o /dev/null "https://$HOSTNAME/" 2>/dev/null; then
-      echo "     已上线"; break
-    fi
-  done
 fi
 
-echo "[5/5] 启动 watchdog"
+echo "[6/6] 启动 watchdog"
 nohup sh "$ROOT/phone/house-watchdog" >/dev/null 2>&1 &
 echo "     pid=$!"
 
 echo "==================== 状态 ===================="
 echo "本地:   http://127.0.0.1:$PORT"
-echo "公网:   https://$HOSTNAME"
-echo "后端:   https://$HOSTNAME/admin.html"
+echo "公网:   http://$HOSTNAME:$PORT   (IPv6)"
+echo "游戏:   http://lucky.kekepart.top:$PORT"
+echo "        http://skate.kekepart.top:$PORT"
+echo "        http://ski.kekepart.top:$PORT"
+echo "后端:   http://$HOSTNAME:$PORT/admin.html"
 echo "=============================================="
