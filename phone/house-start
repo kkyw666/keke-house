@@ -1,8 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/sh
 # ============================================================
 # 可可叔叔的小屋 · 手机端启动（Termux）
-# 服务 :8090 + cloudflared 隧道 + 固定链接发布 + ntfy 通知
-# 与滑板/抽奖那套同构：wake-lock / watchdog / 开机自启
+# 服务 :8090 + 命名隧道 house.kekepart.top（固定地址，无 429）
 # ============================================================
 PREFIX=${PREFIX:-/data/data/com.termux/files/usr}
 PATH=$PREFIX/bin:$PATH
@@ -13,23 +12,24 @@ ROOT=$HOME/keke-house
 PORT=8090
 CFLOG=$HOME/keke-house-cf.log
 LOG=$ROOT/server.log
-NTFY=https://ntfy.envs.net/dafeiyu-lwoocqderphw0csbqzej2vqg
+TOKENFILE=$ROOT/data/tunnel-token.txt
+HOSTNAME=house.kekepart.top
 
-echo "[1/6] 清理旧进程"
+echo "[1/5] 清理旧进程"
 pkill -f 'house-watchdog' 2>/dev/null
 pkill -f "serve.js $ROOT" 2>/dev/null
 for p in $(pgrep -f 'cloudflared tunnel' 2>/dev/null); do
   CMD=$(cat /proc/$p/cmdline 2>/dev/null | tr '\0' ' ')
   case "$CMD" in
-    *:$PORT*) kill -9 $p 2>/dev/null ;;
+    *run*--token*) kill -9 $p 2>/dev/null ;;
   esac
 done
 sleep 1
 
-echo "[2/6] 持有 wake-lock"
+echo "[2/5] 持有 wake-lock"
 command -v termux-wake-lock >/dev/null 2>&1 && termux-wake-lock
 
-echo "[3/6] 启动站点服务 :$PORT"
+echo "[3/5] 启动站点服务 :$PORT"
 cd "$ROOT" || exit 1
 nohup "$PREFIX/bin/node" "$ROOT/phone/serve.js" "$ROOT" "$PORT" >> "$LOG" 2>&1 &
 echo "     pid=$!"
@@ -41,58 +41,30 @@ while [ $i -lt 25 ]; do
   fi
 done
 
-echo "[4/6] 启动隧道 → $PORT"
-rm -f "$CFLOG"
-setsid nohup proot-distro login alpine -- /usr/bin/cloudflared tunnel \
-  --url "http://127.0.0.1:$PORT" --protocol http2 --edge-ip-version 4 --no-autoupdate \
-  </dev/null > "$CFLOG" 2>&1 &
-disown 2>/dev/null
-echo "     pid=$!"
-i=0; URL=""
-while [ $i -lt 90 ]; do
-  i=$((i+1)); sleep 1
-  URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$CFLOG" 2>/dev/null | grep -vE '^https://api\.' | tail -1)
-  [ -n "$URL" ] && break
-done
-echo "     隧道: ${URL:-未拿到}"
-
-echo "[5/6] 发布固定链接"
-if [ -n "$URL" ]; then
-  node "$ROOT/phone/publish.js" "$URL" >> "$HOME/keke-house-publish.log" 2>&1
-  echo "     已推送 keke-house-link"
+echo "[4/5] 启动命名隧道 → $HOSTNAME"
+TK=$(cat "$TOKENFILE" 2>/dev/null | tr -d '\r\n')
+if [ -z "$TK" ]; then
+  echo "     没有 token（$TOKENFILE），跳过隧道"
 else
-  echo "     跳过（没有隧道地址）"
+  rm -f "$CFLOG"
+  setsid nohup proot-distro login alpine -- /usr/bin/cloudflared tunnel --no-autoupdate run --token "$TK" \
+    </dev/null > "$CFLOG" 2>&1 &
+  echo "     pid=$!"
+  i=0
+  while [ $i -lt 40 ]; do
+    i=$((i+1)); sleep 2
+    if curl -sS --max-time 4 -o /dev/null "https://$HOSTNAME/" 2>/dev/null; then
+      echo "     已上线"; break
+    fi
+  done
 fi
 
-echo "[6/6] 启动 watchdog"
+echo "[5/5] 启动 watchdog"
 nohup sh "$ROOT/phone/house-watchdog" >/dev/null 2>&1 &
 echo "     pid=$!"
 
-sleep 1
-LAN_IP=$(ifconfig wlan0 2>/dev/null | grep 'inet ' | awk '{print $2}' | head -1)
-[ -z "$LAN_IP" ] && LAN_IP="(无WiFi)"
-TS=$(date '+%m-%d %H:%M')
-
 echo "==================== 状态 ===================="
-echo "本地:     http://127.0.0.1:$PORT"
-echo "局域网:   http://$LAN_IP:$PORT"
-echo "外网:     ${URL:-未就绪}"
-echo "固定链接: https://kkyw666.github.io/keke-house-link/"
+echo "本地:   http://127.0.0.1:$PORT"
+echo "公网:   https://$HOSTNAME"
+echo "后端:   https://$HOSTNAME/admin.html"
 echo "=============================================="
-
-if [ -n "$URL" ]; then
-  MSG="🏠 可可叔叔的小屋 · 手机端
-【手机本地】http://127.0.0.1:$PORT/
-【局域网】http://$LAN_IP:$PORT/
-【外网】$URL/
-【固定链接】https://kkyw666.github.io/keke-house-link/
-━━━━━━━━━━━━━━━━━━
-⏱ $TS"
-  curl -sS --max-time 15 \
-    -H "Title: 小屋已开门 $TS" \
-    -H 'Tags: house,phone' \
-    -H 'Priority: default' \
-    --data-binary "$MSG" \
-    "$NTFY" >/dev/null 2>&1
-  echo "已发送通知"
-fi

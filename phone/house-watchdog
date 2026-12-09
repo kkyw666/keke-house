@@ -7,7 +7,7 @@ export PREFIX
 
 ROOT=$HOME/keke-house
 PORT=8090
-CFLOG=$HOME/keke-house-cf.log
+HOSTNAME=house.kekepart.top
 LOG=$HOME/keke-house-watchdog.log
 
 echo $$ > "$HOME/.house-watchdog.pid"
@@ -30,14 +30,7 @@ while true; do
     continue
   fi
 
-  U=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$CFLOG" 2>/dev/null | grep -vE '^https://api\.' | tail -1)
-  if [ -z "$U" ]; then
-    restart "没有隧道地址"
-    fails=0
-    continue
-  fi
-
-  if curl -sS --max-time 20 "$U/" >/dev/null 2>&1; then
+  if curl -sS --max-time 20 "https://$HOSTNAME/" >/dev/null 2>&1; then
     fails=0
   else
     fails=$((fails + 1))
