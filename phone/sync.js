@@ -13,6 +13,8 @@ const BRANCH = 'main';
 
 const SKIP_PREFIX = ['music/', 'covers/', 'icons/', 'worker/', 'tools/', 'link-site/', '.git'];
 const KEEP_EXT = ['.html', '.css', '.js', '.json', '.webmanifest', '.sh', '.md', '.txt'];
+/* 没有扩展名的脚本也要同步 */
+const KEEP_FILES = ['phone/house-start', 'phone/house-watchdog'];
 
 function readToken() {
   try { return fs.readFileSync(TOKEN_FILE, 'utf8').trim(); } catch (e) { return ''; }
@@ -42,7 +44,7 @@ const H = { 'User-Agent': 'keke-house-phone', Accept: 'application/vnd.github+js
     if (item.type !== 'blob') continue;
     const p = item.path;
     if (SKIP_PREFIX.some(function(s){ return p.startsWith(s); })) continue;
-    if (!KEEP_EXT.some(function(e){ return p.endsWith(e); })) continue;
+    if (!KEEP_EXT.some(function(e){ return p.endsWith(e); }) && KEEP_FILES.indexOf(p) < 0) continue;
     if (p === 'data.js' && recentSave && !force) continue;
 
     const br = await fetch('https://api.github.com/repos/' + REPO + '/git/blobs/' + item.sha, { headers: H });
